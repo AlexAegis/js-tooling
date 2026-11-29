@@ -1,5 +1,6 @@
 import { defaultDropKeyMatcher, dropKeys, type DropKeyMatcher } from './drop-keys.function.js';
 import { isObject } from './is-object.function.js';
+import { setOwnProperty } from './set-own-property.function.js';
 import type { MergeTuple } from './tuple.type.js';
 
 export interface DeepMergeOptions {
@@ -24,16 +25,6 @@ export interface DeepMergeOptions {
 	dropKeys?: boolean | DropKeyMatcher;
 }
 
-// an assignment to a __proto__ key would replace the prototype instead
-const setOwnProperty = (target: object, key: string, value: unknown): void => {
-	Object.defineProperty(target, key, {
-		value,
-		writable: true,
-		enumerable: true,
-		configurable: true,
-	});
-};
-
 const deepMergeInternal = <T extends unknown[]>(
 	sources: [...T],
 	options?: DeepMergeOptions,
@@ -54,6 +45,9 @@ const deepMergeInternal = <T extends unknown[]>(
 			}
 		} else if (isObject(source) && isObject(merged)) {
 			for (const key in source) {
+				if (!Object.hasOwn(source, key)) {
+					continue;
+				}
 				const sourceValue = source[key];
 
 				if (
@@ -67,15 +61,14 @@ const deepMergeInternal = <T extends unknown[]>(
 				if (isObject(sourceValue)) {
 					// an inherited value, like Object.prototype.constructor, is shadowed, not merged into
 					const mergedValue = Object.hasOwn(merged, key) ? merged[key] : undefined;
-					if (mergedValue) {
-						merged[key] = deepMergeInternal(
-							[mergedValue as T, structuredClone(sourceValue)],
-							options,
-							visited,
-						);
-					} else {
-						setOwnProperty(merged, key, structuredClone(sourceValue));
-					}
+					const nextValue = mergedValue
+						? deepMergeInternal(
+								[mergedValue as T, structuredClone(sourceValue)],
+								options,
+								visited,
+							)
+						: structuredClone(sourceValue);
+					setOwnProperty(merged, key, nextValue);
 				} else {
 					setOwnProperty(merged, key, structuredClone(sourceValue));
 				}

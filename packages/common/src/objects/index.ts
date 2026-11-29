@@ -17,6 +17,7 @@ export * from './map-object.function.js';
 export * from './modify.type.js';
 export * from './nullable.type.js';
 export * from './replace.type.js';
+export * from './set-own-property.function.js';
 export * from './some-defined.type.js';
 export * from './some-partial.type.js';
 export * from './some-required.type.js';

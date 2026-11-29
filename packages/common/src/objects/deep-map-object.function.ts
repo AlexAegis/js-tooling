@@ -1,4 +1,5 @@
 import { isObject } from './is-object.function.js';
+import { setOwnProperty } from './set-own-property.function.js';
 
 export const deepMapObject = <T>(
 	o: T,
@@ -8,16 +9,19 @@ export const deepMapObject = <T>(
 
 	if (isObject(target)) {
 		for (const key in target) {
+			if (!Object.hasOwn(target, key)) {
+				continue;
+			}
 			const value = target[key];
 			if (isObject(value)) {
-				Object.assign(target, { [key]: deepMapObject(value, mapper) });
+				setOwnProperty(target, key, deepMapObject(value, mapper));
 			} else {
 				const mapResult = mapper(key, value);
 				if (mapResult === undefined) {
 					// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 					delete target[key];
 				} else {
-					Object.assign(target, { [key]: mapResult });
+					setOwnProperty(target, key, mapResult);
 				}
 			}
 		}
