@@ -92,7 +92,7 @@ export const svelteCommonSetupPlugin: AutotoolPluginObject = {
  * For any svelte package that is non kit
  */
 export const svelteNonKitCommonSetupPlugin: AutotoolPluginObject = {
-	name: `${packageJson.name}-common`,
+	name: `${packageJson.name}-non-kit`,
 	packageJsonFilter: {
 		archetype: {
 			framework: /^svelte$/,
@@ -162,16 +162,6 @@ export const svelteAppCommonSetupPlugin: AutotoolPluginObject = {
 	},
 	elements: [
 		{
-			description: 'svelte vite app start script',
-			executor: 'packageJson',
-			packageKind: 'regular',
-			data: {
-				scripts: {
-					start: "TARGET_ENV='local' vite",
-				},
-			},
-		},
-		{
 			description: 'add @sveltejs/vite-plugin-svelte',
 			executor: 'packageJson',
 			packageKind: 'regular',
@@ -196,6 +186,16 @@ export const svelteKitCommonSetupPlugin: AutotoolPluginObject = {
 		},
 	},
 	elements: [
+		{
+			description: 'sveltekit dependencies',
+			executor: 'packageJson',
+			packageKind: 'regular',
+			data: {
+				devDependencies: {
+					'@sveltejs/kit': packageJson.devDependencies['@sveltejs/kit'],
+				},
+			},
+		},
 		{
 			description: 'sveltekit sync on local postinstall',
 			executor: 'packageJson',
@@ -232,12 +232,12 @@ export const svelteKitAppSetupPlugin: AutotoolPluginObject = {
 	},
 	elements: [
 		{
-			description: 'sveltekit dependencies',
+			description: 'sveltekit app vite plugins',
 			executor: 'packageJson',
 			packageKind: 'regular',
 			data: {
 				devDependencies: {
-					'@sveltejs/kit': packageJson.devDependencies['@sveltejs/kit'],
+					'@tailwindcss/vite': packageJson.devDependencies['@tailwindcss/vite'],
 				},
 			},
 		},
@@ -287,17 +287,6 @@ export const svelteNonKitAppSetupPlugin: AutotoolPluginObject = {
 	},
 	elements: [
 		{
-			description: 'svelte application (non-kit) vite dependencies',
-			executor: 'packageJson',
-			packageKind: 'regular',
-			data: {
-				devDependencies: {
-					'@sveltejs/vite-plugin-svelte':
-						packageJson.devDependencies['@sveltejs/vite-plugin-svelte'],
-				},
-			},
-		},
-		{
 			description: 'svelte application (non-kit) vite config',
 			executor: 'fileCopy',
 			packageKind: 'regular',
@@ -317,7 +306,7 @@ export const svelteNonKitAppSetupPlugin: AutotoolPluginObject = {
 	],
 };
 
-export const svelteLibarySetupPlugin: AutotoolPluginObject = {
+export const svelteLibrarySetupPlugin: AutotoolPluginObject = {
 	name: `${packageJson.name}-lib`,
 	packageJsonFilter: {
 		archetype: {
@@ -332,6 +321,7 @@ export const svelteLibarySetupPlugin: AutotoolPluginObject = {
 			packageKind: 'regular',
 			data: {
 				scripts: {
+					build: 'turbo run build-lib_ --concurrency 16 --filter ${packageName}',
 					['build-lib_']: 'svelte-package --input src',
 				},
 				devDependencies: {
@@ -359,6 +349,11 @@ export const svelteLibarySetupPlugin: AutotoolPluginObject = {
 	],
 };
 
+/**
+ * @deprecated Use {@link svelteLibrarySetupPlugin}.
+ */
+export const svelteLibarySetupPlugin: AutotoolPluginObject = svelteLibrarySetupPlugin;
+
 export const plugin: AutotoolPlugin = (options: NormalizedAutotoolPluginOptions) => {
 	const hasSveltePackage = options.allWorkspacePackages.some((workspacePackage) =>
 		match(workspacePackage.packageJson, sveltePackageJsonFilter),
@@ -368,7 +363,7 @@ export const plugin: AutotoolPlugin = (options: NormalizedAutotoolPluginOptions)
 		...(hasSveltePackage ? [svelteWorkspaceCheckPlugin] : []),
 		svelteCommonSetupPlugin,
 		svelteAppCommonSetupPlugin,
-		svelteLibarySetupPlugin,
+		svelteLibrarySetupPlugin,
 		svelteKitCommonSetupPlugin,
 		svelteKitAppSetupPlugin,
 		svelteNonKitCommonSetupPlugin,
