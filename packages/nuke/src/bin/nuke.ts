@@ -4,6 +4,8 @@ import { nuke } from '../functions/index.ts';
 import {
 	YargsBuilder,
 	yargsForCollectWorkspacePackagesOptions,
+	yargsForDryOption,
+	yargsForForceOption,
 	yargsForLogLevelOption,
 } from '@alexaegis/cli-tools';
 import { createLogger } from '@alexaegis/logging';
@@ -13,11 +15,14 @@ import { DEFAULT_NUKE_GLOBS, DEFAULT_NUKE_LIST } from '../functions/nuke.functio
 
 const yarguments = YargsBuilder.withDefaults(packageJson as PackageJson)
 	.add(yargsForCollectWorkspacePackagesOptions)
+	.add(yargsForDryOption)
+	.add(yargsForForceOption)
 	.add((y) =>
 		y
 			.option('skipNodeModules', {
+				alias: 'keep-node-modules',
 				boolean: true,
-				description: "Don't remove `node_modules` directories but try to clean them up",
+				description: "Don't remove `node_modules` directories",
 				default: false,
 			})
 			.option('nukeList', {
@@ -56,7 +61,12 @@ const yarguments = YargsBuilder.withDefaults(packageJson as PackageJson)
 	.add(yargsForLogLevelOption);
 
 void (async () => {
-	const options = await yarguments.build().parseAsync();
-	const logger = createLogger({ name: 'nuke ☢', minLevel: options.logLevel });
-	await nuke({ ...options, logger });
+	try {
+		const options = await yarguments.build().parseAsync();
+		const logger = createLogger({ name: 'nuke ☢', minLevel: options.logLevel });
+		await nuke({ ...options, logger });
+	} catch (error) {
+		console.error(error);
+		process.exitCode = 1;
+	}
 })();
