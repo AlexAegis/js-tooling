@@ -118,4 +118,13 @@ describe('tailwind', () => {
 			).resolves.toHaveLength(1);
 		},
 	);
+
+	it('should allow unspaced slash syntax in css files', async () => {
+		await expect(
+			warningsOf(
+				'.box {\n\taspect-ratio: 16/9;\n\tgrid-column: 1/3;\n}\n',
+				'scss/operator-no-unspaced',
+			),
+		).resolves.toEqual([]);
+	});
 });
