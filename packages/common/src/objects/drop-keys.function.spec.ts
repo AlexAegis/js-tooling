@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { dropKeys } from './drop-keys.function.js';
 
 describe('dropKeys', () => {
@@ -25,5 +25,36 @@ describe('dropKeys', () => {
 		expect(Object.hasOwn(result, 'foo')).toBeFalsy();
 		expect(Object.hasOwn(result, 'bar')).toBeTruthy();
 		expect(Object.hasOwn(result.bar, 'zed')).toBeFalsy();
+	});
+
+	it('should ignore inherited enumerable keys and avoid recursing into Object.prototype', () => {
+		const proto = { inherited: undefined as string | undefined };
+		const o = Object.assign(Object.create(proto) as Record<string, unknown>, {
+			own: undefined,
+		});
+		Object.defineProperty(o, '__proto__', {
+			value: undefined,
+			writable: true,
+			enumerable: true,
+			configurable: true,
+		});
+
+		const result = dropKeys(o);
+
+		expect(Object.hasOwn(proto, 'inherited')).toBe(true);
+		expect(Object.hasOwn(result, 'own')).toBe(false);
+		expect(Object.hasOwn(result, '__proto__')).toBe(false);
+	});
+
+	it('should return null, undefined and primitive inputs unchanged without calling matcher', () => {
+		const matcher = vi.fn(() => true);
+		const missing: unknown = undefined;
+		// eslint-disable-next-line unicorn/no-null -- tests null guard
+		const nullInput: unknown = null;
+
+		expect(dropKeys(missing, matcher)).toBeUndefined();
+		expect(dropKeys(nullInput, matcher)).toBeNull();
+		expect(dropKeys('raw', matcher)).toBe('raw');
+		expect(matcher).not.toHaveBeenCalled();
 	});
 });

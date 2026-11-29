@@ -13,4 +13,29 @@ describe('groupBy', () => {
 	it('should return an empty object for an empty array', () => {
 		expect(groupBy([], () => '')).toEqual({});
 	});
+
+	it('should handle Object.prototype property names as group keys', () => {
+		const elements = [
+			{ key: 'constructor', id: 1 },
+			{ key: 'toString', id: 2 },
+			{ key: '__proto__', id: 3 },
+			{ key: 'constructor', id: 4 },
+			{ key: '__proto__', id: 5 },
+		];
+
+		const grouped = groupBy(elements, (e) => e.key);
+
+		expect(Object.getPrototypeOf(grouped)).toBe(Object.prototype);
+		expect(Object.getOwnPropertyDescriptor(grouped, 'constructor')?.value).toEqual([
+			{ key: 'constructor', id: 1 },
+			{ key: 'constructor', id: 4 },
+		]);
+		expect(Object.getOwnPropertyDescriptor(grouped, 'toString')?.value).toEqual([
+			{ key: 'toString', id: 2 },
+		]);
+		expect(Object.getOwnPropertyDescriptor(grouped, '__proto__')?.value).toEqual([
+			{ key: '__proto__', id: 3 },
+			{ key: '__proto__', id: 5 },
+		]);
+	});
 });

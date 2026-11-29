@@ -164,6 +164,32 @@ describe('deepMerge', () => {
 		expect('polluted' in result).toBeFalsy();
 	});
 
+	it('should merge own __proto__ objects across three sources without mutating the prototype', () => {
+		const second = JSON.parse('{"__proto__":{"x":1}}') as Record<string, unknown>;
+		const third = JSON.parse('{"__proto__":{"y":2}}') as Record<string, unknown>;
+
+		const result = deepMerge([{ a: 1 }, second, third]);
+
+		expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+		expect(Object.keys(result)).toEqual(['a', '__proto__']);
+		expect('x' in result).toBe(false);
+		expect('y' in result).toBe(false);
+		expect(Object.getOwnPropertyDescriptor(result, '__proto__')?.value).toEqual({
+			x: 1,
+			y: 2,
+		});
+	});
+
+	it('should ignore inherited enumerable properties on source objects', () => {
+		const proto = { inherited: 'no' };
+		const source = Object.assign(Object.create(proto) as Record<string, unknown>, { own: 2 });
+
+		const result = deepMerge([{ a: 1 }, source]);
+
+		expect(result).toEqual({ a: 1, own: 2 });
+		expect('inherited' in result).toBe(false);
+	});
+
 	it('should not change the array of sources', () => {
 		const sources = [{ a: 1 }, { b: 2 }];
 

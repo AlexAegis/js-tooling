@@ -1,3 +1,5 @@
+import { setOwnProperty } from '../objects/set-own-property.function.js';
+
 /**
  * groups an array of elements into multiple arrays on an object where the
  * key is the string returned by the groupKey function.
@@ -17,11 +19,10 @@ export const groupBy = <T, K extends string>(
 	return elements.reduce<Record<string, T[]>>((acc, next) => {
 		const key = groupKey(next);
 		if (key) {
-			const group = acc[key];
-			if (group) {
-				group.push(next);
+			if (Object.hasOwn(acc, key)) {
+				acc[key]?.push(next);
 			} else {
-				acc[key] = [next];
+				setOwnProperty(acc, key, [next]);
 			}
 		}
 		return acc;
