@@ -7,8 +7,6 @@
 	},
 	"files": ["package.json", "${relativePathFromPackageToRoot}/package.json"],
 	"include": [
-		".svelte-kit/ambient.d.ts",
-		".svelte-kit/types/**/$types.d.ts",
 		"src/**/*",
 		"src/**/*.svelte",
 		"static/**/*",
@@ -20,8 +18,6 @@
 		"**/*.json"
 	],
 	"exclude": [
-		// extends doesn't combine fields, so this has been copied from .svelte-kit
-		".svelte-kit/[!ambient.d.ts]**",
 		"src/service-worker.js",
 		"src/service-worker.ts",
 		"src/service-worker.d.ts",

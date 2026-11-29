@@ -8,10 +8,57 @@ import type {
 	PackageManager,
 	WorkspacePackage,
 } from 'autotool-plugin';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import * as library from './index.js';
+
+const getRepositoryElementUrl = async (
+	options: NormalizedAutotoolPluginOptions,
+): Promise<string | undefined> => {
+	const plugin = (await (library.default as AutotoolPluginFactory)(
+		options,
+	)) as AutotoolPluginObject;
+	const elements = plugin.elements as unknown as {
+		data?: { repository?: { url?: string } };
+	}[];
+	return elements.find((element) => element.data?.repository !== undefined)?.data?.repository
+		?.url;
+};
+
+const withTempGitRepo = async (
+	remoteUrl: string | undefined,
+	fn: (dir: string) => Promise<void>,
+): Promise<void> => {
+	const dir = mkdtempSync(join(tmpdir(), 'autotool-ws-origin-'));
+	const savedGitEnv: Record<string, string | undefined> = {
+		GIT_DIR: process.env['GIT_DIR'],
+		GIT_WORK_TREE: process.env['GIT_WORK_TREE'],
+		GIT_INDEX_FILE: process.env['GIT_INDEX_FILE'],
+	};
+	delete process.env['GIT_DIR'];
+	delete process.env['GIT_WORK_TREE'];
+	delete process.env['GIT_INDEX_FILE'];
+	try {
+		execFileSync('git', ['init', '-q'], { cwd: dir });
+		if (remoteUrl !== undefined) {
+			execFileSync('git', ['remote', 'add', 'origin', remoteUrl], { cwd: dir });
+		}
+		await fn(dir);
+	} finally {
+		for (const [key, value] of Object.entries(savedGitEnv)) {
+			if (value === undefined) {
+				// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+				delete process.env[key];
+			} else {
+				process.env[key] = value;
+			}
+		}
+		rmSync(dir, { recursive: true, force: true });
+	}
+};
 
 describe('autotool-plugin-workspace', () => {
 	const rootWorkspacePackage: WorkspacePackage = {
@@ -117,5 +164,118 @@ describe('autotool-plugin-workspace', () => {
 		expect(overrideMajor).toBeDefined();
 		expect(engineMajors.length).toBeGreaterThan(0);
 		expect(new Set(engineMajors)).toEqual(new Set([overrideMajor]));
+	});
+
+	describe('normalizeGitOriginUrl', () => {
+		it.each([
+			[
+				'https://ghp_secretToken@github.com/owner/repo.git',
+				'git+https://github.com/owner/repo.git',
+			],
+			['https://user:pass@github.com/owner/repo', 'git+https://github.com/owner/repo.git'],
+			[
+				'git+https://token@github.com/owner/repo.git',
+				'git+https://github.com/owner/repo.git',
+			],
+			[
+				'https://github.com/owner/repo.git?token=abc#frag',
+				'git+https://github.com/owner/repo.git',
+			],
+			['git@github.com:owner/repo.git', 'git+https://github.com/owner/repo.git'],
+			['git@github.com:/owner/repo.git', 'git+https://github.com/owner/repo.git'],
+			['git@github.com:owner/repo', 'git+https://github.com/owner/repo.git'],
+			['ssh://git@github.com/owner/repo.git', 'git+https://github.com/owner/repo.git'],
+			['ssh://git@github.com:2222/owner/repo.git', 'git+https://github.com/owner/repo.git'],
+			['https://github.com/', undefined],
+			['https://github.com///', undefined],
+			['ssh://git@github.com//', undefined],
+			['git@github.com:///', undefined],
+			['/local/path/to/repo', undefined],
+			['../relative/repo', undefined],
+			['file:///local/path/to/repo', undefined],
+			// eslint-disable-next-line unicorn/prefer-https -- verifies non-https URLs are rejected
+			['http://github.com/owner/repo.git', undefined],
+			['git://github.com/owner/repo.git', undefined],
+			['', undefined],
+		])('normalizes %j to %j', (input, expected) => {
+			expect(library.normalizeGitOriginUrl(input)).toBe(expected);
+		});
+	});
+
+	describe('repository url precedence and git fallback', () => {
+		it('prefers root package.json repository.url over a fork git origin remote', async () => {
+			await withTempGitRepo('https://github.com/contributor/fork-repo.git', async (dir) => {
+				const rootPkg: WorkspacePackage = {
+					...rootWorkspacePackage,
+					packagePath: dir,
+					packageJsonPath: join(dir, 'package.json'),
+					packageJson: {
+						repository: {
+							type: 'git',
+							url: 'git+https://github.com/upstream/canonical.git',
+						},
+					},
+				};
+				const url = await getRepositoryElementUrl({
+					...defaultOptions,
+					cwd: dir,
+					rootWorkspacePackage: rootPkg,
+					allWorkspacePackages: [rootPkg],
+				});
+				expect(url).toBe('git+https://github.com/upstream/canonical.git');
+			});
+		});
+
+		it('falls back to sanitized git origin when root package.json omits repository', async () => {
+			await withTempGitRepo('https://ghp_secret@github.com/owner/repo.git', async (dir) => {
+				const rootPkg: WorkspacePackage = {
+					...rootWorkspacePackage,
+					packagePath: dir,
+					packageJsonPath: join(dir, 'package.json'),
+					packageJson: {},
+				};
+				const url = await getRepositoryElementUrl({
+					...defaultOptions,
+					cwd: dir,
+					rootWorkspacePackage: rootPkg,
+					allWorkspacePackages: [rootPkg],
+				});
+				expect(url).toBe('git+https://github.com/owner/repo.git');
+			});
+		});
+
+		it('omits repository metadata when origin is a local path or missing', async () => {
+			await withTempGitRepo('/tmp/local-bare-repo', async (dir) => {
+				const rootPkg: WorkspacePackage = {
+					...rootWorkspacePackage,
+					packagePath: dir,
+					packageJsonPath: join(dir, 'package.json'),
+					packageJson: {},
+				};
+				const url = await getRepositoryElementUrl({
+					...defaultOptions,
+					cwd: dir,
+					rootWorkspacePackage: rootPkg,
+					allWorkspacePackages: [rootPkg],
+				});
+				expect(url).toBeUndefined();
+			});
+
+			await withTempGitRepo(undefined, async (dir) => {
+				const rootPkg: WorkspacePackage = {
+					...rootWorkspacePackage,
+					packagePath: dir,
+					packageJsonPath: join(dir, 'package.json'),
+					packageJson: {},
+				};
+				const url = await getRepositoryElementUrl({
+					...defaultOptions,
+					cwd: dir,
+					rootWorkspacePackage: rootPkg,
+					allWorkspacePackages: [rootPkg],
+				});
+				expect(url).toBeUndefined();
+			});
+		});
 	});
 });

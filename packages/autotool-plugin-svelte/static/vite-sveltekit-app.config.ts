@@ -28,7 +28,7 @@ export default mergeConfig(
 		},
 		server: {
 			fs: {
-				allow: ['../..'],
+				allow: ['${relativePathFromPackageToRoot}'],
 			},
 		},
 	},

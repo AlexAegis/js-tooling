@@ -65,7 +65,7 @@ import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
 				packageJsonFilter: {
 					name: not(or(equal('@alexaegis/vite'), equal('@alexaegis/vitest'))), // Skip these libraries to avoid circular dependencies
 					archetype: {
-						framework: 'svelte',
+						framework: contains('svelte'),
 					},
 				},
 				sourcePluginPackageName: packageJson.name,
@@ -102,7 +102,7 @@ import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
 				packageKind: 'regular',
 				packageJsonFilter: {
 					archetype: {
-						framework: 'svelte',
+						framework: contains('svelte'),
 					},
 				},
 				data: {
@@ -146,7 +146,11 @@ import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
 				data: {
 					scripts: {
 						'lint:es': 'turbo run lint:es_ --concurrency 16',
+						'lint:es_':
+							"eslint --max-warnings=0 --no-error-on-unmatched-pattern --ignore-pattern 'packages/**' --ignore-pattern 'libs/**' --ignore-pattern 'apps/**' --ignore-pattern 'examples/**' --ignore-pattern 'fixtures/**' .",
 						'lint:es:fix': 'turbo run lint:es:fix_ --concurrency 16',
+						'lint:es:fix_':
+							"eslint --fix --no-error-on-unmatched-pattern --ignore-pattern 'packages/**' --ignore-pattern 'libs/**' --ignore-pattern 'apps/**' --ignore-pattern 'examples/**' --ignore-pattern 'fixtures/**' .",
 					},
 				},
 			},
