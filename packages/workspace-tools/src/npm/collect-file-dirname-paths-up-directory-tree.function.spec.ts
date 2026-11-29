@@ -15,6 +15,19 @@ describe('collectFileDirnamePathsUpDirectoryTree', () => {
 			expect(result).toEqual([]);
 		});
 
+		it('should terminate and return an empty list for missing files from relative paths', () => {
+			expect(
+				collectFileDirnamePathsUpDirectoryTree('nonexistent-file', {
+					cwd: '.',
+				}),
+			).toEqual([]);
+			expect(
+				collectFileDirnamePathsUpDirectoryTree('nonexistent-file', {
+					cwd: 'foo/bar',
+				}),
+			).toEqual([]);
+		});
+
 		it('should be able to return the root of the workspace from the root', () => {
 			const testPath = mockProjectRoot;
 			const result = collectFileDirnamePathsUpDirectoryTree(PACKAGE_JSON_NAME, {

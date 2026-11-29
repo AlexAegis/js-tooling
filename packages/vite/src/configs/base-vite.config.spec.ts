@@ -182,6 +182,20 @@ describe('createLazyAutoExternalsFunction', () => {
 		]);
 	});
 
+	it('terminates when given relative paths without an enclosing package.json', () => {
+		vi.spyOn(process, 'cwd').mockReturnValue(rootPath);
+
+		expect(
+			filterExternals(createLazyAutoExternalsFunction({ cwd: '.' }), ['fs', 'missing-pkg']),
+		).toEqual(['fs']);
+		expect(
+			filterExternals(createLazyAutoExternalsFunction({ cwd: 'foo/bar' }), [
+				'fs',
+				'missing-pkg',
+			]),
+		).toEqual(['fs']);
+	});
+
 	it('reads the package.json files at the first call and keeps the result', () => {
 		addPackage('.', {});
 		const isExternal = createLazyAutoExternalsFunction();
