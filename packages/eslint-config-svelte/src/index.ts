@@ -43,10 +43,6 @@ export const eslintSvelteConfig: TSESLint.FlatConfig.ConfigArray = [
 				project: true,
 				extraFileExtensions: ['.svelte'],
 			},
-			globals: {
-				// To let `type T = $$Generic;` be defined
-				$$Generic: 'readonly', // TODO: Remove once this is resolved: https://github.com/sveltejs/eslint-plugin-svelte/issues/541
-			},
 		},
 		settings: {
 			svelte: {
@@ -83,12 +79,9 @@ export const eslintSvelteConfig: TSESLint.FlatConfig.ConfigArray = [
 					varsIgnorePattern: String.raw`^\$\$`,
 					argsIgnorePattern: '^_',
 					ignoreRestSiblings: true,
-				}, // To let $$Slot be defined
+				},
 			],
-			'no-undef': 'off', // TODO: the new generics feature doesn't like this https://github.com/sveltejs/eslint-plugin-svelte/issues/521
 			'@typescript-eslint/dot-notation': 'off', // Conflicts with: "Property comes from an index signature, so it must be accessed with [].js(4111)"
-			'@typescript-eslint/no-unsafe-call': 'off',
-			'@typescript-eslint/no-unsafe-assignment': 'off', // TODO: Because generics aren't properly supported yet Remove once this is resolved: https://github.com/sveltejs/eslint-plugin-svelte/issues/521
 			'@typescript-eslint/no-unnecessary-condition': 'off', // @typescript-eslint doesn't know if a field can changed by svelte, like an input field, so a field like export let isEnabled: boolean = true; will always be seen as just true by the linter.
 		},
 	},

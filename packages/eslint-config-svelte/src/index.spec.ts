@@ -1,6 +1,9 @@
 import { TSESLint } from '@typescript-eslint/utils';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import tseslint from 'typescript-eslint';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import eslintConfigSvelte, * as library from './index.js';
 
 describe('library', () => {
@@ -9,7 +12,7 @@ describe('library', () => {
 	});
 });
 
-describe('eslintConfigSvelte', () => {
+describe('eslintConfigSvelte', { timeout: 20_000 }, () => {
 	const eslint = new TSESLint.ESLint({
 		overrideConfigFile: true,
 		overrideConfig: eslintConfigSvelte,
@@ -31,7 +34,10 @@ describe('eslintConfigSvelte', () => {
 			expect(await getRuleSeverity(filePath, '@typescript-eslint/no-floating-promises')).toBe(
 				2,
 			);
-			expect(await getRuleSeverity(filePath, '@typescript-eslint/no-unsafe-call')).toBe(0);
+			expect(await getRuleSeverity(filePath, '@typescript-eslint/no-unsafe-call')).toBe(2);
+			expect(await getRuleSeverity(filePath, '@typescript-eslint/no-unsafe-assignment')).toBe(
+				2,
+			);
 		},
 	);
 
@@ -76,5 +82,49 @@ describe('eslintConfigSvelte', () => {
 		const config = await getConfig('src/lib/index.ts');
 
 		expect(config?.languageOptions?.parserOptions?.extraFileExtensions).toEqual(['.svelte']);
+	});
+
+	it('should report unsafe any calls and assignments in svelte script tags', async () => {
+		const workDir = await mkdtemp(join(tmpdir(), 'eslint-svelte-unsafe-'));
+		onTestFinished(async () => {
+			await rm(workDir, { recursive: true, force: true });
+		});
+
+		await writeFile(
+			join(workDir, 'tsconfig.json'),
+			JSON.stringify({
+				compilerOptions: {
+					strict: true,
+					target: 'esnext',
+					module: 'esnext',
+					moduleResolution: 'bundler',
+					lib: ['es5'],
+					types: [],
+					skipLibCheck: true,
+				},
+				include: ['**/*.svelte', '**/*.ts'],
+			}),
+		);
+		const svelteFile = join(workDir, 'Unsafe.svelte');
+		const source = [
+			'<script lang="ts">',
+			'\tconst raw: any = () => 1;',
+			'\tconst value: number = raw();',
+			'</script>',
+			'<p>{value}</p>',
+			'',
+		].join('\n');
+		await writeFile(svelteFile, source);
+
+		const tempEslint = new TSESLint.ESLint({
+			cwd: workDir,
+			overrideConfigFile: true,
+			overrideConfig: eslintConfigSvelte,
+		});
+		const results = await tempEslint.lintFiles([svelteFile]);
+		const ruleIds = new Set(results.flatMap((r) => r.messages.map((m) => m.ruleId)));
+
+		expect(ruleIds.has('@typescript-eslint/no-unsafe-call')).toBe(true);
+		expect(ruleIds.has('@typescript-eslint/no-unsafe-assignment')).toBe(true);
 	});
 });

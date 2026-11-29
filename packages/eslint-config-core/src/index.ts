@@ -128,7 +128,6 @@ const typescriptLintConfig: TSESLint.FlatConfig.ConfigArray = [
 				'warn',
 				{ argsIgnorePattern: '^_', ignoreRestSiblings: true },
 			],
-			'@typescript-eslint/no-unnecessary-condition': 'off', // TODO: Reenable once this is fixed: https://github.com/typescript-eslint/typescript-eslint/issues/7693		'unicorn/no-array-reduce': 'off',
 		},
 	},
 	{
