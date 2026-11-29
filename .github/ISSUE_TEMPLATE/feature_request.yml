@@ -2,9 +2,26 @@
 
 name: Feature Request
 description: Request a feature
-title: '[Bug]: '
+title: '[Feature]: '
 labels: ['enhancement']
 assignees:
   - AlexAegis
 body:
   - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: Describe the problem or limitation this feature addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the solution or API you would like.
+    validations:
+      required: false
