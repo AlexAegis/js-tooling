@@ -1,4 +1,4 @@
 #!/bin/sh
 # managed-by-autotool
 
-npx lint-staged
+npx --no-install lint-staged
