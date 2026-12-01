@@ -11,6 +11,7 @@ vi.mock('node:fs', () => {
 				join('/foo', 'bar', 'package.json'),
 			].includes(path),
 		),
+		statSync: vi.fn(() => ({ isFile: () => false })),
 	};
 });
 

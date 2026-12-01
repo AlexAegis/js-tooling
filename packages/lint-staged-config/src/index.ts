@@ -9,6 +9,16 @@ const tscCommand = 'tsc --noEmit';
 const eslintSingleFileCommand = 'eslint --max-warnings=0 --no-warn-ignored';
 const markdownCommand = 'remark --frail --no-stdout --silently-ignore';
 
+export const quoteProjectPath = (projectPath: string): string => {
+	const normalized = projectPath.replaceAll('\\', '/');
+	if (normalized.includes('"') && normalized.includes("'")) {
+		throw new Error(
+			`Cannot quote tsconfig path containing both single and double quotes: ${projectPath}`,
+		);
+	}
+	return normalized.includes('"') ? `'${normalized}'` : `"${normalized}"`;
+};
+
 // TODO: explore more optimal settings since eslint is slow when used on files 1 by 1
 /**
  * Peek
@@ -44,7 +54,8 @@ export const lintStagedConfig: Configuration = {
 	): string[] => {
 		const groups = groupByCommonNearestFile(filenames as string[], 'tsconfig.json');
 		return Object.keys(groups).map(
-			(tsRoot) => `${tscCommand} --project ${join(tsRoot, 'tsconfig.json')}`,
+			(tsRoot) =>
+				`${tscCommand} --project ${quoteProjectPath(join(tsRoot, 'tsconfig.json'))}`,
 		);
 	},
 	'**/*.(ts|js|cts|cjs|mts|mjs)': [eslintSingleFileCommand, prettierCommand],

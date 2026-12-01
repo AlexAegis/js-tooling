@@ -1,8 +1,9 @@
 import { createMockLogger } from '@alexaegis/logging/mocks';
+import type { Stats } from 'node:fs';
 import { join } from 'node:path/posix';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mockChmod, mockReadFile, mockWriteFile } from '../../__mocks__/fs/promises.js';
-import { NODE_SHEBANG, SHELL_SHEBANG, TSNODE_SHEBANG } from './shebangs.const.js';
+import { mockChmod, mockLstat, mockReadFile, mockWriteFile } from '../../__mocks__/fs/promises.js';
+import { NODE_SHEBANG, SHELL_SHEBANG } from './shebangs.const.js';
 import { turnIntoExecutable } from './turn-into-executable.function.js';
 
 export const mockProcessCwdValue = '/foo';
@@ -41,8 +42,29 @@ describe('turnIntoExecutable', () => {
 
 		it('should call chmod on not executable files that should be executable', async () => {
 			await turnIntoExecutable('file.sh', { logger });
-			expect(mockChmod).toHaveBeenCalled();
+			expect(mockChmod).toHaveBeenCalledWith(join(mockProcessCwdValue, 'file.sh'), 0o544);
 			expect(mockLogger.info).toHaveBeenCalled();
+		});
+
+		it('should add owner execute while preserving existing mode bits', async () => {
+			for (const [initialMode, expectedMode] of [
+				[0o600, 0o700],
+				[0o664, 0o764],
+				[0o601, 0o701],
+			] as const) {
+				mockChmod.mockClear();
+				mockLstat.mockResolvedValueOnce({
+					isFile: () => true,
+					mode: 0o10_0000 | initialMode,
+				} as Stats);
+
+				await turnIntoExecutable('script.txt', { logger });
+
+				expect(mockChmod).toHaveBeenCalledWith(
+					join(mockProcessCwdValue, 'script.txt'),
+					expectedMode,
+				);
+			}
 		});
 
 		it('should report the error if something happens during chmod', async () => {
@@ -112,7 +134,7 @@ describe('turnIntoExecutable', () => {
 			);
 		});
 
-		it('should prepend ts files with a tsnode shebang', async () => {
+		it('should prepend ts files with a node shebang', async () => {
 			const mockContent = 'foo ts file';
 			mockReadFile.mockImplementationOnce(() => {
 				return mockContent;
@@ -123,7 +145,7 @@ describe('turnIntoExecutable', () => {
 
 			expect(mockWriteFile).toHaveBeenCalledWith(
 				join(mockProcessCwdValue, mockPath),
-				`${TSNODE_SHEBANG}\n\n${mockContent}`,
+				`${NODE_SHEBANG}\n\n${mockContent}`,
 			);
 		});
 	});

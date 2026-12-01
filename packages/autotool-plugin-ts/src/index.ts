@@ -19,7 +19,7 @@ export const plugin: AutotoolPlugin = (
 	const archetypeFlavours: JsonMatcherFrom<PackageArchetype>[] = [
 		{ language: languageMatcher, platform: 'web', framework: not(contains('svelte')) },
 		{ language: languageMatcher, platform: 'node', framework: not(contains('svelte')) },
-		{ language: languageMatcher, platform: undefined, framework: undefined },
+		{ language: languageMatcher, platform: undefined, framework: not(contains('svelte')) },
 	];
 
 	return {
@@ -66,16 +66,6 @@ export const plugin: AutotoolPlugin = (
 				},
 			},
 			{
-				description: 'add workspace dependency for the ts configs',
-				executor: 'packageJson',
-				packageKind: 'root',
-				data: {
-					devDependencies: {
-						'@alexaegis/ts': `^${packageJson.version}`,
-					},
-				},
-			},
-			{
 				description: 'add package dependency for the ts configs',
 				executor: 'packageJson',
 				packageKind: 'regular',
@@ -108,10 +98,11 @@ export const plugin: AutotoolPlugin = (
 				executor: 'packageJson',
 				packageKind: 'regular',
 				packageJsonFilter: {
-					archetype: {
-						language: languageMatcher,
-						framework: or(equal('node'), equal('svelte')),
-					},
+					archetype: (archetype: PackageArchetype | undefined) =>
+						archetype !== undefined &&
+						typeof archetype.language === 'string' &&
+						languageMatcher.test(archetype.language) &&
+						(archetype.platform === 'node' || archetype.framework === 'sveltekit'),
 				},
 				data: {
 					devDependencies: {

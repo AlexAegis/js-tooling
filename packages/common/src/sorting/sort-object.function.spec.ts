@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findMostSensibleMatch, sortObject } from './sort-object.function.js';
+import { compareRegExp, findMostSensibleMatch, sortObject } from './sort-object.function.js';
 
 describe('reorderObject', () => {
 	it('should be able to order simple objects in alphabetical order', () => {
@@ -320,5 +320,65 @@ describe('reorderObject', () => {
 			expect(findMostSensibleMatch(matchers, 'c')).toEqual(2);
 			expect(findMostSensibleMatch(matchers, 'd')).toEqual(2);
 		});
+
+		it('should handle keys with regex metacharacters without throwing', () => {
+			const matchers = [/.*/, /m/, /.*/];
+			expect(findMostSensibleMatch(matchers, 'foo(bar')).toEqual(0);
+			expect(findMostSensibleMatch(matchers, 'a[0')).toEqual(0);
+			expect(findMostSensibleMatch(matchers, 'z+1')).toEqual(2);
+			expect(
+				Object.keys(
+					sortObject({ 'z+1': 1, 'a[0': 2, 'foo(bar)': 3, m: 4 }, ['.*', 'm', '.*']),
+				),
+			).toEqual(['a[0', 'foo(bar)', 'm', 'z+1']);
+		});
+	});
+
+	it('should preserve length and contents of arrays of objects while sorting their keys', () => {
+		const from = {
+			items: [
+				{ b: 2, a: 1 },
+				{ d: 4, c: 3 },
+				{ z: 6, y: 5 },
+			],
+		};
+
+		const result = sortObject(from);
+		expect(result.items).toHaveLength(3);
+		expect(JSON.stringify(result)).toEqual(
+			JSON.stringify({
+				items: [
+					{ a: 1, b: 2 },
+					{ c: 3, d: 4 },
+					{ y: 5, z: 6 },
+				],
+			}),
+		);
+	});
+
+	it('should preserve duplicate primitive array elements and distinct types', () => {
+		expect(sortObject(['b', 'a', 'a'])).toEqual(['a', 'a', 'b']);
+		expect(sortObject([1, '1', 2, '1'])).toEqual([1, '1', '1', 2]);
+	});
+
+	it('should keep compareRegExp antisymmetric for all pairs', () => {
+		const patterns = [/.*/, /a/, /b/, /^build/, /build/, /foo\(bar\)/];
+		for (const a of patterns) {
+			expect(compareRegExp(a, a)).toBe(0);
+			for (const b of patterns) {
+				expect(compareRegExp(a, b) + compareRegExp(b, a)).toBe(0);
+			}
+		}
+	});
+
+	it('should not mutate lastIndex on global or sticky regexes in compareRegExp', () => {
+		const globalA = /a/g;
+		const stickyB = /b/y;
+		expect(compareRegExp(globalA, globalA)).toBe(0);
+		expect(compareRegExp(globalA, globalA)).toBe(0);
+		expect(compareRegExp(globalA, stickyB)).toBeLessThan(0);
+		expect(compareRegExp(stickyB, globalA)).toBeGreaterThan(0);
+		expect(globalA.lastIndex).toBe(0);
+		expect(stickyB.lastIndex).toBe(0);
 	});
 });

@@ -9,7 +9,7 @@
 			"dependsOn": ["^build-lib_", "@alexaegis/vite#build-lib_"]
 		},
 		"dev_": {
-			"dependsOn": ["^build-lib_", "@alexaegis/turborepo#build-lib_"]
+			"dependsOn": ["^build-lib_", "@alexaegis/turbowatch#build-lib_"]
 		},
 		"test_": {
 			"dependsOn": ["^build-lib_", "@alexaegis/vitest#build-lib_"]
@@ -24,10 +24,10 @@
 			"dependsOn": ["@alexaegis/stylelint-config#build-lib_"]
 		},
 		"lint:md_": {
-			"dependsOn": ["@alexaegis/autotool-plugin-remark#build-lib_"]
+			"dependsOn": ["@alexaegis/remark-preset#build-lib_"]
 		},
 		"lint:format_": {
-			"dependsOn": ["@alexaegis/autotool-plugin-prettier#build-lib_"]
+			"dependsOn": ["@alexaegis/prettier-config#build-lib_"]
 		},
 		"lint:es:fix_": {
 			"dependsOn": [

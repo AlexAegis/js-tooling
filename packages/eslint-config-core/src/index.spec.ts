@@ -93,7 +93,7 @@ describe('eslintConfigCore', () => {
 
 		expect(
 			await getRuleSeverity('src/index.ts', '@typescript-eslint/no-unnecessary-condition'),
-		).toBe(0);
+		).toBe(2);
 		expect(await getRuleSeverity('src/index.ts', '@typescript-eslint/no-unused-vars')).toBe(1);
 		expect(config?.rules?.['@typescript-eslint/restrict-template-expressions']).toEqual([
 			2,

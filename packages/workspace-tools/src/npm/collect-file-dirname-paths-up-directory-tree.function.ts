@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { PACKAGE_JSON_NAME } from '../package-json/package-json.interface.js';
 import {
 	normalizeCollectFileDirnamesUpDirectoryTreeOptions,
@@ -12,7 +12,12 @@ export const collectFileDirnamePathsUpDirectoryTree = (
 	rawOptions?: CollectFileDirnamesUpDirectoryTreeOptions,
 ): string[] => {
 	const options = normalizeCollectFileDirnamesUpDirectoryTreeOptions(rawOptions);
-	return collectFileDirnamePathsUpDirectoryTreeInternal(fileName, options, [], []);
+	return collectFileDirnamePathsUpDirectoryTreeInternal(
+		fileName,
+		{ ...options, cwd: resolve(options.cwd) },
+		[],
+		[],
+	);
 };
 
 const collectFileDirnamePathsUpDirectoryTreeInternal = (
@@ -21,7 +26,7 @@ const collectFileDirnamePathsUpDirectoryTreeInternal = (
 	resultCollection: string[],
 	packageJsonCollection: string[],
 ): string[] => {
-	const path = normalize(options.cwd);
+	const path = options.cwd;
 
 	if (
 		packageJsonCollection.length < options.maxPackages &&
@@ -38,7 +43,7 @@ const collectFileDirnamePathsUpDirectoryTreeInternal = (
 		packageJsonCollection.unshift(path);
 	}
 
-	const parentPath = join(path, '..');
+	const parentPath = dirname(path);
 	return parentPath !== path &&
 		options.depth > 0 &&
 		packageJsonCollection.length < options.maxPackages &&

@@ -9,9 +9,9 @@ import {
 } from './turn-into-executable.function.options.js';
 
 /**
- * Marks a file as executable for its user, and only readable for everyone else
+ * Adds owner execute permission while preserving existing file mode bits.
  * If an appropriate shebang is found, it's also prefixed to the top of the
- * file, unless it's already starting with a shebang
+ * file, unless it's already starting with a shebang.
  */
 export const turnIntoExecutable = async (
 	file: string,
@@ -52,9 +52,9 @@ export const turnIntoExecutable = async (
 		}
 	}
 
-	if (!(fileStats.mode & 0o111)) {
+	if (!(fileStats.mode & 0o100)) {
 		try {
-			await chmod(filePath, 0o744);
+			await chmod(filePath, (fileStats.mode & 0o777) | 0o100);
 			options.logger.info(`marked ${file} as executable`);
 		} catch (error) {
 			options.logger.error(`cannot chmod ${file}, error:`, error);

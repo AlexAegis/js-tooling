@@ -1,38 +1,61 @@
 import { isNotNullish } from '../objects/is-not-nullish.function.js';
-import type { SimpleObjectKey } from '../objects/struct.type.js';
+import { compareByCodeUnit } from './compare-by-code-unit.function.js';
 import type { DetailedObjectKeyOrder, ObjectKeyOrder } from './object-key-order.type.js';
 import { measureRegExpSpecificity } from './regex-specificity.function.js';
 
-const arrayToObject = <T extends SimpleObjectKey>(a: T[]): Record<SimpleObjectKey, T> => {
-	return a.reduce<Record<SimpleObjectKey, T>>((acc, next) => {
-		acc[next] = next;
-		return acc;
-	}, {});
+type Primitive = string | number | boolean | bigint | symbol | null | undefined;
+
+interface MatcherEntry {
+	regex: RegExp;
+	raw: string;
+}
+
+const isPrimitive = (value: unknown): value is Primitive =>
+	value === null || (typeof value !== 'object' && typeof value !== 'function');
+
+const testRegexStateless = (regex: RegExp, value: string): boolean =>
+	regex.global || regex.sticky
+		? new RegExp(regex.source, regex.flags).test(value)
+		: regex.test(value);
+
+export const compareRegExp = (a: RegExp, b: RegExp): number => {
+	const aMatchesB = testRegexStateless(a, b.source);
+	const bMatchesA = testRegexStateless(b, a.source);
+	return aMatchesB || bMatchesA ? 0 : compareByCodeUnit(a.source, b.source);
 };
 
-const regexpSorterOne = (a: RegExp, b: RegExp): number =>
-	a.test(b.source) || b.test(a.source) ? -1 : a.source.localeCompare(b.source);
+const compareMatcherEntries = (a: MatcherEntry, b: MatcherEntry): number => {
+	const aMatchesB = testRegexStateless(a.regex, b.raw);
+	const bMatchesA = testRegexStateless(b.regex, a.raw);
+	return aMatchesB || bMatchesA ? 0 : compareByCodeUnit(a.raw, b.raw);
+};
 
 /**
- *
  * Among multiple `matchers` like ['.*', 'b', '.*'], when trying to fit in
  * a `key`, which slot would maintain order the best? For example fitting
  * 'a' into the above matcher order, it should go to the left slot, but fitting
  * 'c' should make it go to the right slot.
  */
 export const findMostSensibleMatch = (matchers: RegExp[], key: string): number => {
-	// find all matchers, for afterEach, replace the matcher with the key. rank them which is better by sorting them and measure how much it moved
 	const matcherIndices = matchers
-		.map((matcher, i) => (matcher.test(key) ? i : undefined))
+		.map((matcher, i) => (testRegexStateless(matcher, key) ? i : undefined))
 		.filter(isNotNullish);
 
+	const keyEntry: MatcherEntry = {
+		regex: new RegExp(RegExp.escape(key)),
+		raw: key,
+	};
+	const entries: MatcherEntry[] = matchers.map((regex) => ({
+		regex,
+		raw: regex.source,
+	}));
+
 	const deviations = matcherIndices.map((matcherIndice) => {
-		// It is definitely in it
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		const originalMatcher = matchers[matcherIndice]!;
 		const matcherSpecificity = measureRegExpSpecificity(originalMatcher.source, key);
-		const scenario = matchers.with(matcherIndice, new RegExp(key)).toSorted(regexpSorterOne);
-		const scenarioSortIndex = scenario.findIndex((v) => v.source === key);
+		const scenario = entries.with(matcherIndice, keyEntry).toSorted(compareMatcherEntries);
+		const scenarioSortIndex = scenario.indexOf(keyEntry);
 		const deviation = Math.abs(scenarioSortIndex - matcherIndice);
 
 		return {
@@ -43,31 +66,38 @@ export const findMostSensibleMatch = (matchers: RegExp[], key: string): number =
 		};
 	});
 
-	deviations.sort(
-		(a, b) =>
-			a.deviation === b.deviation
-				? a.matcherSpecificity === b.matcherSpecificity
-					? a.matcherIndice === b.matcherIndice
-						? a.originalMatcher.source.localeCompare(b.originalMatcher.source)
-						: b.matcherIndice - a.matcherIndice // the larger the better
-					: b.matcherSpecificity - a.matcherSpecificity // The larger the better
-				: a.deviation - b.deviation, // The smaller the better
+	deviations.sort((a, b) =>
+		a.deviation === b.deviation
+			? a.matcherSpecificity === b.matcherSpecificity
+				? a.matcherIndice === b.matcherIndice
+					? compareByCodeUnit(a.originalMatcher.source, b.originalMatcher.source)
+					: b.matcherIndice - a.matcherIndice
+				: b.matcherSpecificity - a.matcherSpecificity
+			: a.deviation - b.deviation,
 	);
 
 	return deviations[0]?.matcherIndice ?? -1;
 };
 
-export const findMostSensibleMatchIdeaTwo = (matchers: RegExp[], key: string): number => {
-	// find all matchers, for afterEach, replace the matcher with the key. rank them which is better by sorting them and measure how much it moved
-	const matchingIndices = matchers.map((matcher) =>
-		matcher.test(key) ? new RegExp(key) : matcher,
-	);
+const resolveKeyOrder = (
+	key: string,
+	plainLevelOrder: string[],
+	regexpLevelOrder: RegExp[],
+): number => {
+	const plainIndex = plainLevelOrder.indexOf(key);
+	if (plainIndex !== -1) {
+		return plainIndex;
+	}
 
-	const sortedMatchers = [...matchingIndices];
-	sortedMatchers.sort(regexpSorterOne);
-	// mnaybe this is a bad idea
-	return -1;
+	const regexpIndices = regexpLevelOrder
+		.map((orderingRegExp, i) => (orderingRegExp.test(key) ? i : -1))
+		.filter((index) => index > -1);
+
+	return regexpIndices.length > 1
+		? findMostSensibleMatch(regexpLevelOrder, key)
+		: (regexpIndices[0] ?? Infinity);
 };
+
 /**
  * Creates a copy of an object with its keys ordered according to a
  * preferred ordering
@@ -81,31 +111,37 @@ export const sortObject = <T extends object | unknown[]>(
 	);
 
 	const regexpLevelOrder = plainLevelOrder.map((pref) => new RegExp(pref));
-	// Turn arrays into objects too, they will be turned back into arrays
-	const isArray = Array.isArray(o);
-	const obj: T = isArray ? (arrayToObject(o) as T) : o;
 
-	const ordered = Object.entries(obj)
-		.map<[string, unknown, number]>(([key, value]) => {
-			// Could fill multiple spots
-			let order = Infinity;
+	if (Array.isArray(o)) {
+		const arrayItems: unknown[] = o;
+		if (!arrayItems.every(isPrimitive)) {
+			return arrayItems.map((item) =>
+				item !== null && typeof item === 'object'
+					? sortObject(item, sortPreferences)
+					: item,
+			) as T;
+		}
 
-			const plainIndex = plainLevelOrder.indexOf(key);
-			if (plainIndex === -1) {
-				const regexpIndices = regexpLevelOrder
-					.map((orderingRegExp, i) => (orderingRegExp.test(key) ? i : -1))
-					.filter((index) => index > -1);
-
-				// If not, let's find the closest match, the sorting order itself is sorted
-				if (regexpIndices.length > 1) {
-					order = findMostSensibleMatch(regexpLevelOrder, key);
-				} else if (regexpIndices[0] !== undefined) {
-					order = regexpIndices[0];
+		return arrayItems
+			.map<[Primitive, string, number]>((item) => {
+				const key = String(item);
+				return [item, key, resolveKeyOrder(key, plainLevelOrder, regexpLevelOrder)];
+			})
+			.toSorted(([aItem, ak, aOrder], [bItem, bk, bOrder]) => {
+				if (aOrder !== bOrder && aOrder >= 0 && bOrder >= 0) {
+					return aOrder - bOrder;
 				}
-			} else {
-				// If it's directly there, use that
-				order = plainIndex;
-			}
+				const keyComparison = compareByCodeUnit(ak, bk);
+				return keyComparison === 0
+					? compareByCodeUnit(typeof aItem, typeof bItem)
+					: keyComparison;
+			})
+			.map(([item]) => item) as T;
+	}
+
+	const ordered = Object.entries(o)
+		.map<[string, unknown, number]>(([key, value]) => {
+			const order = resolveKeyOrder(key, plainLevelOrder, regexpLevelOrder);
 
 			if (value !== undefined && value !== null && typeof value === 'object') {
 				const subOrdering = sortPreferences
@@ -118,8 +154,8 @@ export const sortObject = <T extends object | unknown[]>(
 		.toSorted(([ak, _av, aOrder], [bk, _bv, bOrder]) => {
 			return aOrder !== bOrder && aOrder >= 0 && bOrder >= 0
 				? aOrder - bOrder
-				: ak.localeCompare(bk);
+				: compareByCodeUnit(ak, bk);
 		});
 
-	return isArray ? (ordered.map((item) => item[1]) as T) : (Object.fromEntries(ordered) as T);
+	return Object.fromEntries(ordered) as T;
 };

@@ -6,6 +6,8 @@ import type {
 	PackageManager,
 	WorkspacePackage,
 } from 'autotool-plugin';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import * as library from './index.js';
 
@@ -141,5 +143,73 @@ describe('autotool-plugin-svelte', () => {
 			.map((element) => element.executor);
 
 		expect(svelteConfigExecutors).toEqual(['fileRemove']);
+	});
+
+	it('should assign unique names to every returned sub-plugin', async () => {
+		const sveltePackage: WorkspacePackage = {
+			packageJson: { archetype: { platform: 'web', framework: 'sveltekit', kind: 'app' } },
+			packageJsonPath: '/project/apps/web/package.json',
+			packageKind: 'regular',
+			packagePath: '/project/apps/web',
+			packagePathFromRootPackage: 'apps/web',
+		};
+		const pluginObjects = (await (library.plugin as AutotoolPluginFactory)({
+			...defaultOptions,
+			allWorkspacePackages: [rootWorkspacePackage, sveltePackage],
+		})) as AutotoolPluginObject[];
+
+		const names = pluginObjects.map((pluginObject) => pluginObject.name);
+		expect(new Set(names).size).toBe(names.length);
+	});
+
+	it('should add @tailwindcss/vite to sveltekit apps and @sveltejs/kit to all sveltekit packages', () => {
+		const appElements = (library.svelteKitAppSetupPlugin.elements ?? []) as unknown as {
+			data?: { devDependencies?: Record<string, string> };
+		}[];
+		expect(
+			appElements.some((element) => element.data?.devDependencies?.['@tailwindcss/vite']),
+		).toBe(true);
+
+		const kitCommonElements = (library.svelteKitCommonSetupPlugin.elements ??
+			[]) as unknown as {
+			data?: { devDependencies?: Record<string, string> };
+		}[];
+		expect(
+			kitCommonElements.some((element) => element.data?.devDependencies?.['@sveltejs/kit']),
+		).toBe(true);
+	});
+
+	it('should define the build script on svelte libraries and avoid conflicting app start scripts', () => {
+		const libElements = (library.svelteLibrarySetupPlugin.elements ?? []) as unknown as {
+			data?: { scripts?: Record<string, string> };
+		}[];
+		const libScripts = libElements.find((element) => element.data?.scripts)?.data?.scripts;
+		expect(libScripts?.['build']).toBe(
+			'turbo run build-lib_ --concurrency 16 --filter ${packageName}',
+		);
+		expect(libScripts?.['build-lib_']).toBe('svelte-package --input src');
+
+		const appCommonElements = (library.svelteAppCommonSetupPlugin.elements ??
+			[]) as unknown as {
+			data?: { scripts?: Record<string, string> };
+		}[];
+		expect(
+			appCommonElements.some((element) => element.data?.scripts?.['start'] !== undefined),
+		).toBe(false);
+	});
+
+	it('should use dynamic root allow path and omit .svelte-kit entries in non-kit tsconfig', () => {
+		const viteTemplate = readFileSync(
+			join(import.meta.dirname, '..', 'static', 'vite-sveltekit-app.config.ts'),
+			'utf8',
+		);
+		expect(viteTemplate).toContain("allow: ['${relativePathFromPackageToRoot}']");
+		expect(viteTemplate).not.toContain("allow: ['../..']");
+
+		const svelteTsconfig = readFileSync(
+			join(import.meta.dirname, '..', 'static', 'package-svelte-tsconfig.json'),
+			'utf8',
+		);
+		expect(svelteTsconfig).not.toContain('.svelte-kit');
 	});
 });

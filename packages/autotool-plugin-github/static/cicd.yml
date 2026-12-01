@@ -16,12 +16,12 @@ env:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{
+    github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   collect:
@@ -31,7 +31,7 @@ jobs:
         ${{ steps.collect_packages.outputs.non_published_packages }}
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
           submodules: true
@@ -41,6 +41,8 @@ jobs:
         uses: AlexAegis/collect-public-packages@v2
   check-pages:
     runs-on: ubuntu-latest
+    permissions:
+      pages: read
     outputs:
       pages_enabled: ${{ steps.check_pages.outputs.is_enabled }}
     steps:
@@ -56,13 +58,13 @@ jobs:
         lint-kind: [tsc, es, md, format, style, svelte, depcheck]
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
           submodules: true
           lfs: true
       - name: setup node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - name: pnpm setup
@@ -72,10 +74,10 @@ jobs:
       - name: get pnpm store directory
         id: pnpm-cache
         run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+          echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - name: cache
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -86,10 +88,15 @@ jobs:
       - name: install
         run: pnpm install
       - name: lint:${{ matrix.lint-kind }}
-        run: pnpm run lint:${{ matrix.lint-kind }}
+        env:
+          LINT_KIND: ${{ matrix.lint-kind }}
+        run: pnpm run "lint:$LINT_KIND"
   typedoc:
     name: typedoc
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     needs: [check-pages]
     if: needs.check-pages.outputs.pages_enabled == 'true'
     strategy:
@@ -97,14 +104,14 @@ jobs:
         node-version: [24.x]
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'typedoc'
         with:
           fetch-depth: 1
           submodules: true
           lfs: true
       - name: setup node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'typedoc'
         with:
           node-version: ${{ matrix.node-version }}
@@ -117,11 +124,11 @@ jobs:
         id: pnpm-cache
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'typedoc'
         run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+          echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - name: cache
         id: cache
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'typedoc'
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -142,8 +149,12 @@ jobs:
           vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
           github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
+        env:
+          PAGES_DEPLOY_ARTIFACT_DIR: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
         run: |
-          cp ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/index.html ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/404.html
+          if [ ! -f "$PAGES_DEPLOY_ARTIFACT_DIR/404.html" ] && [ -f "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" ]; then
+            cp "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" "$PAGES_DEPLOY_ARTIFACT_DIR/404.html"
+          fi
       - name: setup pages
         uses: actions/configure-pages@v6
         if: |
@@ -157,14 +168,17 @@ jobs:
         if: |
           needs.check-pages.outputs.pages_enabled == 'true' &&
           vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'typedoc' &&
-          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' && 
-          github.ref_name == github.event.repository.default_branch && 
+          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
+          github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
         with:
           path: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
   vitepress:
     name: vitepress
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     needs: [check-pages]
     if: needs.check-pages.outputs.pages_enabled == 'true'
     strategy:
@@ -172,14 +186,14 @@ jobs:
         node-version: [24.x]
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'vitepress'
         with:
           fetch-depth: 1
           submodules: true
           lfs: true
       - name: setup node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'vitepress'
         with:
           node-version: ${{ matrix.node-version }}
@@ -192,11 +206,11 @@ jobs:
         id: pnpm-cache
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'vitepress'
         run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+          echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - name: cache
         id: cache
         if: vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'vitepress'
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -217,8 +231,12 @@ jobs:
           vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
           github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
+        env:
+          PAGES_DEPLOY_ARTIFACT_DIR: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
         run: |
-          cp ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/index.html ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/404.html
+          if [ ! -f "$PAGES_DEPLOY_ARTIFACT_DIR/404.html" ] && [ -f "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" ]; then
+            cp "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" "$PAGES_DEPLOY_ARTIFACT_DIR/404.html"
+          fi
       - name: setup pages
         uses: actions/configure-pages@v6
         if: |
@@ -232,27 +250,30 @@ jobs:
         if: |
           needs.check-pages.outputs.pages_enabled == 'true' &&
           vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'vitepress' &&
-          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' && 
-          github.ref_name == github.event.repository.default_branch && 
+          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
+          github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
         with:
           path: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
   test:
     name: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     needs: [check-pages]
     strategy:
       matrix:
         node-version: [24.x]
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
           submodules: true
           lfs: true
       - name: setup node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - name: pnpm setup
@@ -262,10 +283,10 @@ jobs:
       - name: get pnpm store directory
         id: pnpm-cache
         run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+          echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - name: cache
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -277,14 +298,41 @@ jobs:
         run: pnpm install
       - name: test
         run: pnpm run test
+      - name: check coverage report
+        id: coverage-check
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: |
+          if [ -s coverage/lcov.info ]; then
+            echo "has_coverage=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_coverage=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$CODACY_PROJECT_TOKEN" ]; then
+            echo "has_codacy_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_codacy_token=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$CODECOV_TOKEN" ]; then
+            echo "has_codecov_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_codecov_token=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: upload coverage result to codacy
+        if: >-
+          steps.coverage-check.outputs.has_coverage == 'true' &&
+          steps.coverage-check.outputs.has_codacy_token == 'true'
         uses: codacy/codacy-coverage-reporter-action@v1
         with:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
           coverage-reports: coverage/lcov.info
           language: ${{ vars.CODACY_REPORT_LANGUAGE }}
       - name: upload coverage result to codecov
-        uses: codecov/codecov-action@v6
+        if: >-
+          steps.coverage-check.outputs.has_coverage == 'true' &&
+          steps.coverage-check.outputs.has_codecov_token == 'true'
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           directory: coverage
@@ -295,8 +343,12 @@ jobs:
           vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
           github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
+        env:
+          PAGES_DEPLOY_ARTIFACT_DIR: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
         run: |
-          cp ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/index.html ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/404.html
+          if [ ! -f "$PAGES_DEPLOY_ARTIFACT_DIR/404.html" ] && [ -f "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" ]; then
+            cp "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" "$PAGES_DEPLOY_ARTIFACT_DIR/404.html"
+          fi
       - name: setup pages
         uses: actions/configure-pages@v6
         if: |
@@ -310,27 +362,30 @@ jobs:
         if: |
           needs.check-pages.outputs.pages_enabled == 'true' &&
           vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'test' &&
-          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' && 
-          github.ref_name == github.event.repository.default_branch && 
+          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
+          github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
         with:
           path: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
   build:
     name: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     needs: [check-pages]
     strategy:
       matrix:
         node-version: [24.x]
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
           submodules: true
           lfs: true
       - name: setup node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - name: pnpm setup
@@ -340,10 +395,10 @@ jobs:
       - name: get pnpm store directory
         id: pnpm-cache
         run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+          echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - name: cache
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -367,8 +422,12 @@ jobs:
           vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
           github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
+        env:
+          PAGES_DEPLOY_ARTIFACT_DIR: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
         run: |
-          cp ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/index.html ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}/404.html
+          if [ ! -f "$PAGES_DEPLOY_ARTIFACT_DIR/404.html" ] && [ -f "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" ]; then
+            cp "$PAGES_DEPLOY_ARTIFACT_DIR/index.html" "$PAGES_DEPLOY_ARTIFACT_DIR/404.html"
+          fi
       - name: setup pages
         uses: actions/configure-pages@v6
         if: |
@@ -382,15 +441,15 @@ jobs:
         if: |
           needs.check-pages.outputs.pages_enabled == 'true' &&
           vars.PAGES_DEPLOY_ARTIFACT_BUILDING_JOB == 'build' &&
-          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' && 
-          github.ref_name == github.event.repository.default_branch && 
+          vars.PAGES_DEPLOY_ARTIFACT_DIR != '' &&
+          github.ref_name == github.event.repository.default_branch &&
           github.event_name != 'pull_request'
         with:
           path: ${{ vars.PAGES_DEPLOY_ARTIFACT_DIR }}
   deploy-github-pages:
     name: deploy github pages
     if: |
-      github.ref_name == github.event.repository.default_branch && 
+      github.ref_name == github.event.repository.default_branch &&
       github.event_name != 'pull_request' &&
       needs.check-pages.outputs.pages_enabled == 'true' &&
       vars.PAGES_DEPLOY_ARTIFACT_DIR && (
@@ -401,6 +460,10 @@ jobs:
       )
     runs-on: ubuntu-latest
     needs: [build, test, lint, typedoc, vitepress, check-pages]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -420,6 +483,7 @@ jobs:
       (needs.typedoc.result == 'success' || needs.typedoc.result == 'skipped') &&
       (needs.vitepress.result == 'success' || needs.vitepress.result == 'skipped') &&
       needs.collect.outputs.non_published_packages &&
+      needs.collect.outputs.non_published_packages != '[]' &&
       github.ref_name == github.event.repository.default_branch &&
       github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -433,9 +497,13 @@ jobs:
         package: ${{ fromJSON(needs.collect.outputs.non_published_packages) }}
     steps:
       - name: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          submodules: true
+          lfs: true
       - name: setup node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x
           registry-url: 'https://registry.npmjs.org'
@@ -446,10 +514,10 @@ jobs:
       - name: get pnpm store directory
         id: pnpm-cache
         run: |
-          echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+          echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - name: cache
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             ${{ steps.pnpm-cache.outputs.STORE_PATH }}
@@ -461,15 +529,24 @@ jobs:
         run: pnpm install
       - name: |
           build ${{ matrix.package.package_name }}@${{ matrix.package.package_version }}
+        env:
+          PACKAGE_NAME: ${{ matrix.package.package_name }}
         run: |
-          npx turbo run build-lib_ --force --filter="${{ matrix.package.package_name }}" --concurrency 16 --cache-dir=.cache/turbo
+          pnpm exec turbo run build-lib_ --force --filter="$PACKAGE_NAME" --concurrency 16 --cache-dir=.cache/turbo
       - name: |
           publint ${{ matrix.package.package_name }}@${{ matrix.package.package_version }}
+        env:
+          PACKAGE_NAME: ${{ matrix.package.package_name }}
         run: |
-          npx turbo run publint_ --filter="${{ matrix.package.package_name }}" --concurrency 16 --cache-dir=.cache/turbo
-      - name: install latest npm
-        run: npm install -g npm@latest
+          pnpm exec turbo run publint_ --filter="$PACKAGE_NAME" --concurrency 16 --cache-dir=.cache/turbo
+      - name: ensure npm supports trusted publishing
+        run: |
+          if ! node -e 'const [maj, min, pat] = process.argv[1].split(".").map(Number); process.exit(maj > 11 || (maj === 11 && (min > 5 || (min === 5 && pat >= 1))) ? 0 : 1)' "$(npm --version)"; then
+            npm install -g npm@latest
+          fi
       - name: |
           release ${{ matrix.package.package_name }}@${{ matrix.package.package_version }} on npm
+        env:
+          PACKAGE_PATH: ${{ matrix.package.package_path_from_root_package }}
         run: |
-          pnpm publish --access public ${{ matrix.package.package_path_from_root_package }}
+          pnpm publish --access public "$PACKAGE_PATH"

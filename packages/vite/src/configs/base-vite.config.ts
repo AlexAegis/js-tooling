@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { builtinModules } from 'node:module';
-import p, { join, normalize } from 'node:path';
+import p, { dirname, join, resolve } from 'node:path';
 import type { LibraryFormats, LibraryOptions } from 'vite';
 import { mergeConfig, type UserConfig } from 'vite';
 import { toBaseHref } from '../helpers/to-base-href.function.js';
@@ -26,15 +26,13 @@ const collectPackageJsonPaths = (options?: { cwd?: string; maxPackages?: number 
 	const cwd = options?.cwd ?? process.cwd();
 	const maxPackages = options?.maxPackages ?? 2;
 	const results: string[] = [];
-	const packages: string[] = [];
-	let current = normalize(cwd);
+	let current = resolve(cwd);
 
-	while (packages.length < maxPackages) {
+	while (results.length < maxPackages) {
 		if (existsSync(join(current, PACKAGE_JSON_NAME))) {
 			results.unshift(current);
-			packages.unshift(current);
 		}
-		const parent = join(current, '..');
+		const parent = dirname(current);
 		if (parent === current) break;
 		current = parent;
 	}
@@ -72,14 +70,14 @@ const createRollupExternalsFn = (...packageJsons: MinimalPackageJson[]) => {
 	};
 };
 
-export const createLazyAutoExternalsFunction = () => {
+export const createLazyAutoExternalsFunction = (options?: { cwd?: string }) => {
 	let externalsFn:
 		| ((source: string, importer: string | undefined, isResolved: boolean) => boolean)
 		| undefined;
 
 	return (source: string, importer: string | undefined, isResolved: boolean): boolean => {
 		externalsFn ??= createRollupExternalsFn(
-			...collectPackageJsonPaths({ maxPackages: 2 }).map(
+			...collectPackageJsonPaths({ ...options, maxPackages: 2 }).map(
 				(path) =>
 					JSON.parse(
 						readFileSync(p.join(path, PACKAGE_JSON_NAME), { encoding: 'utf8' }),

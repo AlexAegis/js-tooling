@@ -2,7 +2,7 @@ import type { PackageJson, PnpmWorkspaceYaml, WorkspacePackage } from '@alexaegi
 import { globSync } from 'glob';
 import { load } from 'js-yaml';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, normalize, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const PACKAGE_JSON_NAME = 'package.json';
 
@@ -20,11 +20,13 @@ export const PACKAGE_JSON_DEPENDENCY_FIELDS = [
  *
  * ? Once standard-version/commit-and-version is migrated to ESM, this can be removed
  */
-export const collectPackages = (): {
+export const collectPackages = (
+	cwd: string = process.cwd(),
+): {
 	workspacePackage: WorkspacePackage;
 	subPackages: WorkspacePackage[];
 } => {
-	const workspaceRoot = getWorkspaceRoot();
+	const workspaceRoot = getWorkspaceRoot(cwd);
 
 	if (!workspaceRoot) {
 		throw new Error('not in a workspace');
@@ -86,21 +88,19 @@ const getWorkspaceRoot = (cwd: string = process.cwd()): string | undefined => {
 };
 
 const collectPackageJsonPathsUpDirectoryTree = (cwd: string = process.cwd()): string[] => {
-	return collectPackageJsonPathsUpDirectoryTreeInternal(cwd);
+	return collectPackageJsonPathsUpDirectoryTreeInternal(resolve(cwd));
 };
 
 const collectPackageJsonPathsUpDirectoryTreeInternal = (
 	cwd: string,
 	collection: string[] = [],
 ): string[] => {
-	const path = normalize(cwd);
-
-	if (existsSync(join(path, 'package.json'))) {
-		collection.unshift(path);
+	if (existsSync(join(cwd, 'package.json'))) {
+		collection.unshift(cwd);
 	}
 
-	const parentPath = join(path, '..');
-	return parentPath === path
+	const parentPath = dirname(cwd);
+	return parentPath === cwd
 		? collection
 		: collectPackageJsonPathsUpDirectoryTreeInternal(parentPath, collection);
 };

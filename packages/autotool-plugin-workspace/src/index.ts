@@ -13,18 +13,70 @@ import packageJson from '../package.json' with { type: 'json' };
 // node-version of autotool-plugin-github on the major of this range
 const ENGINES_NODE_RANGE = '>=24.0.0';
 
+export const normalizeGitOriginUrl = (raw: string): string | undefined => {
+	const trimmed = raw.trim();
+	if (!trimmed) {
+		return undefined;
+	}
+
+	let candidate = trimmed.startsWith('git+') ? trimmed.slice(4) : trimmed;
+
+	const scpMatch = /^[^/@:\s]+@([^/@:\s]+):\/?(\S.*)$/.exec(candidate);
+	if (scpMatch && !candidate.includes('://')) {
+		const [, host, repoPath] = scpMatch;
+		candidate = `https://${host}/${repoPath}`;
+	} else if (candidate.startsWith('ssh://')) {
+		let sshUrl: URL;
+		try {
+			sshUrl = new URL(candidate);
+		} catch {
+			return undefined;
+		}
+		if (!sshUrl.hostname) {
+			return undefined;
+		}
+		candidate = `https://${sshUrl.hostname}${sshUrl.pathname}`;
+	}
+
+	let parsed: URL;
+	try {
+		parsed = new URL(candidate);
+	} catch {
+		return undefined;
+	}
+
+	const trimmedPathname = parsed.pathname.replace(/\/+$/, '');
+	if (!trimmedPathname || parsed.protocol !== 'https:' || !parsed.hostname) {
+		return undefined;
+	}
+
+	parsed.username = '';
+	parsed.password = '';
+	parsed.search = '';
+	parsed.hash = '';
+
+	const href = parsed.href.replace(/\/+$/, '');
+	const withGitSuffix = href.endsWith('.git') ? href : `${href}.git`;
+	return `git+${withGitSuffix}`;
+};
+
 /**
  * Resolves the repository url from the git `origin` remote of the workspace it's
  * running in, normalized to the `git+https://host/owner/repo.git` form npm
- * expects. Returns undefined when there's no git repository or no `origin`
- * remote, so the `repository` field can be left untouched instead of being
- * polluted with the wrong url.
+ * expects. Returns undefined when there's no git repository, no `origin`
+ * remote, or the remote is not a valid HTTPS/SSH git URL.
  */
 const resolveRepositoryUrlFromGitOrigin = (cwd: string): string | undefined => {
+	const env = { ...process.env };
+	delete env['GIT_DIR'];
+	delete env['GIT_WORK_TREE'];
+	delete env['GIT_INDEX_FILE'];
+
 	let raw: string;
 	try {
 		raw = execFileSync('git', ['remote', 'get-url', 'origin'], {
 			cwd,
+			env,
 			encoding: 'utf8',
 			stdio: ['ignore', 'pipe', 'ignore'],
 		}).trim();
@@ -32,21 +84,7 @@ const resolveRepositoryUrlFromGitOrigin = (cwd: string): string | undefined => {
 		return undefined;
 	}
 
-	if (!raw) {
-		return undefined;
-	}
-
-	// git@host:owner/repo(.git) -> https://host/owner/repo(.git)
-	let httpsUrl = raw.replace(/^git@([^:]+):(.+)$/, 'https://$1/$2');
-
-	// ssh://git@host/owner/repo(.git) -> https://host/owner/repo(.git)
-	httpsUrl = httpsUrl.replace(/^ssh:\/\/git@/, 'https://');
-
-	if (!httpsUrl.endsWith('.git')) {
-		httpsUrl += '.git';
-	}
-
-	return httpsUrl.startsWith('git+') ? httpsUrl : `git+${httpsUrl}`;
+	return normalizeGitOriginUrl(raw);
 };
 
 export const plugin: AutotoolPlugin = (
@@ -54,11 +92,14 @@ export const plugin: AutotoolPlugin = (
 ): AutotoolPluginObject => {
 	const rootRepository = options.rootWorkspacePackage.packageJson.repository as
 		string | { type?: string; url?: string } | undefined;
+	const rawRootRepositoryUrl = (
+		typeof rootRepository === 'string' ? rootRepository : rootRepository?.url
+	)?.trim();
 	const rootRepositoryUrlFromPackageJson =
-		typeof rootRepository === 'string' ? rootRepository : rootRepository?.url;
+		rawRootRepositoryUrl && rawRootRepositoryUrl.length > 0 ? rawRootRepositoryUrl : undefined;
 	const rootRepositoryUrl =
-		resolveRepositoryUrlFromGitOrigin(options.rootWorkspacePackage.packagePath) ??
-		rootRepositoryUrlFromPackageJson;
+		rootRepositoryUrlFromPackageJson ??
+		resolveRepositoryUrlFromGitOrigin(options.rootWorkspacePackage.packagePath);
 
 	return {
 		name: packageJson.name,

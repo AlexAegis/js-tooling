@@ -26,7 +26,8 @@ export default {
 				ignorePseudoClasses: ['global'],
 			},
 		],
-		'at-rule-no-unknown': undefined,
+		// eslint-disable-next-line unicorn/no-null -- stylelint disables rules with null
+		'at-rule-no-unknown': null,
 		'scss/at-rule-no-unknown': [true, { ignoreAtRules: tailwindAtRules }],
 		'no-invalid-position-at-import-rule': [true, { ignoreAtRules: ['tailwind'] }],
 		'nesting-selector-no-missing-scoping-root': [
@@ -45,7 +46,8 @@ export default {
 		{
 			files: ['**/*.css'],
 			rules: {
-				'scss/operator-no-unspaced': undefined,
+				// eslint-disable-next-line unicorn/no-null -- stylelint disables rules with null
+				'scss/operator-no-unspaced': null,
 			},
 		},
 	],

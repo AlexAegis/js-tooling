@@ -1,8 +1,11 @@
 import {
 	normalizeDryOption,
+	normalizeForceOption,
 	type Defined,
 	type DryOption,
+	type ForceOption,
 	type NormalizedDryOption,
+	type NormalizedForceOption,
 } from '@alexaegis/common';
 import {
 	normalizeLoggerOption,
@@ -15,14 +18,15 @@ import {
 	type NormalizedCollectWorkspacePackagesOptions,
 } from '@alexaegis/workspace-tools';
 
+export const LOCKFILE_NUKE_LIST: string[] = ['package-lock.json', 'pnpm-lock.yaml'];
+
 export const DEFAULT_NUKE_LIST: string[] = [
 	'.cache',
 	'node_modules',
 	'dist',
 	'.turbo',
 	'coverage',
-	'package-lock.json',
-	'pnpm-lock.yaml',
+	...LOCKFILE_NUKE_LIST,
 	'typedoc',
 	'.svelte-kit',
 ];
@@ -34,7 +38,7 @@ export const DEFAULT_NUKE_GLOBS: string[] = [
 
 export interface NukeOptionsOnly {
 	/**
-	 * Don't remove `node_modules` directories but try to clean them up
+	 * Don't remove `node_modules` directories
 	 *
 	 * @defaultValue false
 	 */
@@ -42,10 +46,9 @@ export interface NukeOptionsOnly {
 
 	/**
 	 * A list of relative paths this script will remove in every package
-	 * in the workspace. If you define this, the default are not applied.
+	 * in the workspace. If you define this, the defaults are not applied.
 	 *
-	 * If you only wish to extend or remove parts of it use the `nukeMore`
-	 * and `dontNuke` fields and leave this one alone.
+	 * If you only wish to extend it use the `nukeMore` field and leave this one alone.
 	 *
 	 * @defaultValue DEFAULT_NUKE_LIST
 	 */
@@ -54,8 +57,7 @@ export interface NukeOptionsOnly {
 	/**
 	 * Globs to also remove.
 	 *
-	 * If you only wish to extend or remove parts of it use the `nukeMoreGlobs`
-	 * and `dontNuke` fields and leave this one alone.
+	 * If you only wish to extend it use the `nukeMoreGlobs` field and leave this one alone.
 	 *
 	 * @defaultValue DEFAULT_NUKE_GLOBS
 	 */
@@ -77,7 +79,7 @@ export interface NukeOptionsOnly {
 	nukeMore?: string[] | undefined;
 
 	/**
-	 * If it shouldn't nuke a specific package, add them here.
+	 * If it shouldn't nuke a specific package, add its path, relative path, or name here.
 	 *
 	 * @defaultValue []
 	 */
@@ -86,11 +88,13 @@ export interface NukeOptionsOnly {
 
 export type NukeOptions = NukeOptionsOnly &
 	DryOption &
+	ForceOption &
 	CollectWorkspacePackagesOptions &
 	LoggerOption;
 
 export type NormalizedNukeOptions = Defined<NukeOptionsOnly> &
 	NormalizedDryOption &
+	NormalizedForceOption &
 	NormalizedCollectWorkspacePackagesOptions &
 	NormalizedLoggerOption;
 
@@ -98,6 +102,7 @@ export const normalizeNukeOptions = (options?: NukeOptions): NormalizedNukeOptio
 	return {
 		...normalizeCollectWorkspacePackagesOptions(options),
 		...normalizeDryOption(options),
+		...normalizeForceOption(options),
 		...normalizeLoggerOption(options),
 		skipNodeModules: options?.skipNodeModules ?? false,
 		nukeList: options?.nukeList ?? DEFAULT_NUKE_LIST,
