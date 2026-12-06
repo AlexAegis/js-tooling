@@ -691,6 +691,9 @@ importers:
       '@alexaegis/predicate':
         specifier: workspace:^
         version: link:../predicate
+      '@alexaegis/workspace-tools':
+        specifier: workspace:^
+        version: link:../workspace-tools
       autotool-plugin:
         specifier: ^0.8.0
         version: 0.8.1
@@ -701,6 +704,9 @@ importers:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
         version: link:../eslint-config-vitest
+      '@alexaegis/match':
+        specifier: workspace:^
+        version: link:../match
       '@alexaegis/ts':
         specifier: workspace:^
         version: link:../ts
