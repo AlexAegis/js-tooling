@@ -1,6 +1,10 @@
-import type { JsonMatcherFrom } from '@alexaegis/match';
+import { match, type JsonMatcherFrom } from '@alexaegis/match';
 import { contains, equal, not, or } from '@alexaegis/predicate';
-import { getEncodedArchetype, type PackageArchetype } from '@alexaegis/workspace-tools';
+import {
+	isNotSvelteOrReact,
+	isReactArchetype,
+	type PackageArchetype,
+} from '@alexaegis/workspace-tools';
 import type {
 	AutotoolElementFileCopy,
 	AutotoolPlugin,
@@ -16,10 +20,30 @@ export const plugin: AutotoolPlugin = (
 	// Plan js libs also matched to be able to lint:tsc JSDoc style types
 	const languageMatcher = /^(ts|js)$/;
 
-	const archetypeFlavours: JsonMatcherFrom<PackageArchetype>[] = [
-		{ language: languageMatcher, platform: 'web', framework: not(contains('svelte')) },
-		{ language: languageMatcher, platform: 'node', framework: not(contains('svelte')) },
-		{ language: languageMatcher, platform: undefined, framework: not(contains('svelte')) },
+	const archetypeFlavours: { flavour: string; archetype: JsonMatcherFrom<PackageArchetype> }[] = [
+		{ flavour: 'react', archetype: isReactArchetype },
+		{
+			flavour: 'web',
+			archetype: (archetype) =>
+				match(archetype, { language: languageMatcher, platform: 'web' }) &&
+				isNotSvelteOrReact(archetype),
+		},
+		{
+			flavour: 'node',
+			archetype: {
+				language: languageMatcher,
+				platform: 'node',
+				framework: not(contains('svelte')),
+			},
+		},
+		{
+			flavour: 'node',
+			archetype: {
+				language: languageMatcher,
+				platform: undefined,
+				framework: not(contains('svelte')),
+			},
+		},
 	];
 
 	return {
@@ -110,26 +134,35 @@ export const plugin: AutotoolPlugin = (
 					},
 				},
 			},
-
-			...archetypeFlavours.map<AutotoolElementFileCopy>((archetype) => {
-				const flavour = getEncodedArchetype(archetype) || 'node';
-
-				return {
-					description: `copy tsconfig for ${flavour} packages`,
-					executor: 'fileCopy',
-					packageKind: 'regular',
-					formatWithPrettier: true,
-					targetFile: 'tsconfig.json',
-					sourcePluginPackageName: packageJson.name,
-					packageJsonFilter: {
-						archetype,
+			{
+				description: 'add @types/react as a devDependency',
+				executor: 'packageJson',
+				packageKind: 'regular',
+				packageJsonFilter: {
+					archetype: isReactArchetype,
+				},
+				data: {
+					devDependencies: {
+						'@types/react': packageJson.devDependencies['@types/react'],
 					},
-					sourceFile: join('static', 'package-simple-tsconfig.json'),
-					templateVariables: {
-						flavour,
-					},
-				};
-			}),
+				},
+			},
+
+			...archetypeFlavours.map<AutotoolElementFileCopy>(({ flavour, archetype }) => ({
+				description: `copy tsconfig for ${flavour} packages`,
+				executor: 'fileCopy',
+				packageKind: 'regular',
+				formatWithPrettier: true,
+				targetFile: 'tsconfig.json',
+				sourcePluginPackageName: packageJson.name,
+				packageJsonFilter: {
+					archetype,
+				},
+				sourceFile: join('static', 'package-simple-tsconfig.json'),
+				templateVariables: {
+					flavour,
+				},
+			})),
 		],
 	};
 };
