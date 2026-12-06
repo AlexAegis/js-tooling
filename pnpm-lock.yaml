@@ -2707,6 +2707,9 @@ importers:
       '@alexaegis/match':
         specifier: workspace:^
         version: link:../match
+      '@alexaegis/predicate':
+        specifier: workspace:^
+        version: link:../predicate
       '@schemastore/package':
         specifier: ^1.0.5
         version: 1.0.5

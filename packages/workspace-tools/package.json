@@ -117,6 +117,7 @@
 		"@alexaegis/fs": "workspace:^",
 		"@alexaegis/logging": "workspace:^",
 		"@alexaegis/match": "workspace:^",
+		"@alexaegis/predicate": "workspace:^",
 		"@schemastore/package": "^1.0.5",
 		"globby": "^16.2.4"
 	},
