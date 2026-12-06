@@ -8,6 +8,9 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import rootPackageJson from '../../../package.json' with { type: 'json' };
 import packageJson from '../package.json' with { type: 'json' };
+import { keepExistingYamlKeys } from './keep-existing-yaml-keys.transformer.js';
+
+const PNPM_WORKSPACE_FILE_NAME = 'pnpm-workspace.yaml';
 
 // keep the @types/node major (every package.json, static/pnpm-workspace.yaml) and the CI
 // node-version of autotool-plugin-github on the major of this range
@@ -109,8 +112,14 @@ export const plugin: AutotoolPlugin = (
 				executor: 'fileCopy',
 				packageKind: 'root',
 				sourcePluginPackageName: packageJson.name,
-				sourceFile: join('static', 'pnpm-workspace.yaml'),
-				targetFile: 'pnpm-workspace.yaml',
+				sourceFile: join('static', PNPM_WORKSPACE_FILE_NAME),
+				targetFile: PNPM_WORKSPACE_FILE_NAME,
+				transformers: [
+					keepExistingYamlKeys(
+						join(options.rootWorkspacePackage.packagePath, PNPM_WORKSPACE_FILE_NAME),
+						options.logger,
+					),
+				],
 			},
 			{
 				description: 'package.json sort preferences',
