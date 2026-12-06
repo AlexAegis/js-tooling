@@ -1,4 +1,5 @@
 import { contains, equal, not, or } from '@alexaegis/predicate';
+import { isNotSvelteOrReact, isReactArchetype } from '@alexaegis/workspace-tools';
 import {
 	type AutotoolPlugin,
 	type AutotoolPluginObject,
@@ -6,6 +7,8 @@ import {
 } from 'autotool-plugin';
 import { join } from 'node:path';
 import packageJson from '../package.json' with { type: 'json' };
+
+const notCircularToolingPackage = not(or(equal('@alexaegis/vite'), equal('@alexaegis/vitest')));
 
 export const plugin: AutotoolPlugin = (
 	_options: NormalizedAutotoolPluginOptions,
@@ -37,16 +40,14 @@ export const plugin: AutotoolPlugin = (
 				targetFile: '.eslintrc.cjs',
 			},
 			{
-				description: 'package eslint config (non svelte)',
+				description: 'package eslint config (non svelte, non react)',
 				executor: 'fileCopy',
 				packageKind: 'regular',
 				formatWithPrettier: true,
 				targetFile: 'eslint.config.js',
 				packageJsonFilter: {
-					name: not(or(equal('@alexaegis/vite'), equal('@alexaegis/vitest'))), // Skip these libraries to avoid circular dependencies
-					archetype: {
-						framework: not(contains('svelte')),
-					},
+					name: notCircularToolingPackage,
+					archetype: isNotSvelteOrReact,
 				},
 				sourcePluginPackageName: packageJson.name,
 				templateVariables: {
@@ -63,7 +64,7 @@ import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
 				formatWithPrettier: true,
 				targetFile: 'eslint.config.js',
 				packageJsonFilter: {
-					name: not(or(equal('@alexaegis/vite'), equal('@alexaegis/vitest'))), // Skip these libraries to avoid circular dependencies
+					name: notCircularToolingPackage,
 					archetype: {
 						framework: contains('svelte'),
 					},
@@ -74,6 +75,25 @@ import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
 import eslintConfigSvelte from "@alexaegis/eslint-config-svelte";
 import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
 					configs: '[...eslintConfigCore, ...eslintConfigSvelte, ...eslintConfigVitest]',
+				},
+				sourceFile: join('static', 'eslint.config.js.txt'),
+			},
+			{
+				description: 'package eslint config (react)',
+				executor: 'fileCopy',
+				packageKind: 'regular',
+				formatWithPrettier: true,
+				targetFile: 'eslint.config.js',
+				packageJsonFilter: {
+					name: notCircularToolingPackage,
+					archetype: isReactArchetype,
+				},
+				sourcePluginPackageName: packageJson.name,
+				templateVariables: {
+					imports: `import eslintConfigCore from '@alexaegis/eslint-config-core';
+import eslintConfigReact from "@alexaegis/eslint-config-react";
+import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
+					configs: '[...eslintConfigCore, ...eslintConfigReact, ...eslintConfigVitest]',
 				},
 				sourceFile: join('static', 'eslint.config.js.txt'),
 			},
@@ -108,6 +128,19 @@ import eslintConfigVitest from "@alexaegis/eslint-config-vitest";`,
 				data: {
 					devDependencies: {
 						'@alexaegis/eslint-config-svelte': `^${packageJson.version}`, // Versioned together, it's fine
+					},
+				},
+			},
+			{
+				description: 'package eslint dependencies (react)',
+				executor: 'packageJson',
+				packageKind: 'regular',
+				packageJsonFilter: {
+					archetype: isReactArchetype,
+				},
+				data: {
+					devDependencies: {
+						'@alexaegis/eslint-config-react': `^${packageJson.version}`,
 					},
 				},
 			},

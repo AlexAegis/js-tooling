@@ -1,4 +1,6 @@
 import { createMockLogger } from '@alexaegis/logging/mocks';
+import { match, type JsonMatcherFrom } from '@alexaegis/match';
+import type { PackageArchetype, PackageJson } from '@alexaegis/workspace-tools';
 import type {
 	AutotoolPluginFactory,
 	AutotoolPluginObject,
@@ -140,5 +142,110 @@ describe('autotool-plugin-eslint', () => {
 					matchesFilter(pkgJson, element.packageJsonFilter)),
 		);
 		expect(matchingSvelteDeps.length > 0).toBe(expectsSvelte);
+	});
+
+	describe('archetype selection', () => {
+		interface PackageElement {
+			description?: string;
+			packageKind?: string;
+			targetFile?: string;
+			packageJsonFilter?: JsonMatcherFrom<PackageJson>;
+			data?: { devDependencies?: Record<string, string> };
+			templateVariables?: { configs?: string };
+		}
+
+		const expectedConfigsByDescription: Record<string, string> = {
+			'package eslint config (non svelte, non react)':
+				'[...eslintConfigCore, ...eslintConfigVitest]',
+			'package eslint config (svelte)':
+				'[...eslintConfigCore, ...eslintConfigSvelte, ...eslintConfigVitest]',
+			'package eslint config (react)':
+				'[...eslintConfigCore, ...eslintConfigReact, ...eslintConfigVitest]',
+		};
+
+		const regularElementsMatching = async (
+			packageJson: PackageJson,
+			isWanted: (element: PackageElement) => boolean,
+		): Promise<PackageElement[]> => {
+			const plugin = (await (library.default as AutotoolPluginFactory)(
+				defaultOptions,
+			)) as AutotoolPluginObject;
+			return (plugin.elements as unknown as PackageElement[]).filter(
+				(element) =>
+					element.packageKind === 'regular' &&
+					isWanted(element) &&
+					(element.packageJsonFilter === undefined ||
+						match(packageJson, element.packageJsonFilter)),
+			);
+		};
+
+		it.each<[PackageArchetype | undefined, string[], boolean]>([
+			[undefined, [], false],
+			[
+				{ platform: 'web', language: 'ts' },
+				['package eslint config (non svelte, non react)'],
+				false,
+			],
+			[
+				{ platform: 'node', language: 'ts' },
+				['package eslint config (non svelte, non react)'],
+				false,
+			],
+			[
+				{ platform: 'web', framework: 'svelte', language: 'ts' },
+				['package eslint config (svelte)'],
+				false,
+			],
+			[
+				{ platform: 'web', framework: 'sveltekit', language: 'ts' },
+				['package eslint config (svelte)'],
+				false,
+			],
+			[
+				{ platform: 'web', framework: 'react', language: 'ts' },
+				['package eslint config (react)'],
+				true,
+			],
+			[
+				{ platform: 'web', framework: 'remotion', language: 'ts' },
+				['package eslint config (react)'],
+				true,
+			],
+			[
+				{ platform: 'node', framework: 'react', language: 'ts' },
+				['package eslint config (non svelte, non react)'],
+				false,
+			],
+			[
+				{ platform: 'web', framework: 'react', language: 'js' },
+				['package eslint config (non svelte, non react)'],
+				false,
+			],
+		])(
+			'should give the archetype %j the eslint config %j and eslint-config-react: %s',
+			async (archetype, expectedConfigs, expectedReactDependency) => {
+				const packageJson: PackageJson =
+					archetype === undefined ? { name: 'example' } : { name: 'example', archetype };
+
+				const configElements = await regularElementsMatching(
+					packageJson,
+					(element) => element.targetFile === 'eslint.config.js',
+				);
+				const reactDependencyElements = await regularElementsMatching(
+					packageJson,
+					(element) =>
+						element.data?.devDependencies?.['@alexaegis/eslint-config-react'] !==
+						undefined,
+				);
+
+				expect(configElements.map((element) => element.description)).toEqual(
+					expectedConfigs,
+				);
+				expect(configElements.map((element) => element.templateVariables?.configs)).toEqual(
+					expectedConfigs.map((description) => expectedConfigsByDescription[description]),
+				);
+				expect(reactDependencyElements).toHaveLength(expectedReactDependency ? 1 : 0);
+			},
+		);
 	});
 });
