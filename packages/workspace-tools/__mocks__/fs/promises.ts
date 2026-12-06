@@ -35,27 +35,30 @@ export const writeFile: ReturnType<typeof vi.fn<(a: string, b: string) => Promis
 	(path: string, content: string) => writeFileMock(path, content),
 );
 
-export const lstat: ReturnType<typeof vi.fn<(_: string) => Promise<Stats> | Promise<undefined>>> =
-	vi.fn((path: string) => {
-		switch (path) {
-			case '/foo/bar/packages/rcfile':
-			case '/foo/bar/packages/zed/trash':
-			case '/foo/bar/packages/zed/package.json':
-			case '/foo/bar/packages/zod/package.json':
-			case '/foo/bar/packages/zed/rcfile': {
-				return Promise.resolve({
-					isFile: () => true,
-					isSymbolicLink: () => false,
-				} as Stats);
-			}
-			case '/foo/bar/packages/zod/rcfile': {
-				return Promise.resolve({ isSymbolicLink: () => true } as Stats);
-			}
-			case '/foo/bar/packages/nonfile': {
-				return Promise.resolve({ isFile: () => false } as Stats);
-			}
-			default: {
-				return Promise.resolve(undefined);
-			}
+type StatsDouble = Partial<Pick<Stats, 'isFile' | 'isSymbolicLink'>>;
+
+export const lstat: ReturnType<
+	typeof vi.fn<(_: string) => Promise<StatsDouble> | Promise<undefined>>
+> = vi.fn((path: string) => {
+	switch (path) {
+		case '/foo/bar/packages/rcfile':
+		case '/foo/bar/packages/zed/trash':
+		case '/foo/bar/packages/zed/package.json':
+		case '/foo/bar/packages/zod/package.json':
+		case '/foo/bar/packages/zed/rcfile': {
+			return Promise.resolve({
+				isFile: () => true,
+				isSymbolicLink: () => false,
+			});
 		}
-	});
+		case '/foo/bar/packages/zod/rcfile': {
+			return Promise.resolve({ isSymbolicLink: () => true });
+		}
+		case '/foo/bar/packages/nonfile': {
+			return Promise.resolve({ isFile: () => false });
+		}
+		default: {
+			return Promise.resolve(undefined);
+		}
+	}
+});

@@ -1,5 +1,4 @@
 import { createMockLogger } from '@alexaegis/logging/mocks';
-import type { Stats } from 'node:fs';
 import { join } from 'node:path/posix';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockChmod, mockLstat, mockReadFile, mockWriteFile } from '../../__mocks__/fs/promises.js';
@@ -56,7 +55,7 @@ describe('turnIntoExecutable', () => {
 				mockLstat.mockResolvedValueOnce({
 					isFile: () => true,
 					mode: 0o10_0000 | initialMode,
-				} as Stats);
+				});
 
 				await turnIntoExecutable('script.txt', { logger });
 
