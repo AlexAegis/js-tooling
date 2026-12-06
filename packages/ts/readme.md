@@ -28,6 +28,39 @@ TODO: Explore `"moduleResolution": "bundler",`
 In vite projects this is not used, make sure that the vite config uses the
 target that you want
 
+### `"jsx": "react-jsx",`
+
+Set only in `react.json`, the config of React-based packages, such as React and
+Remotion. TypeScript then reads the JSX types from `react/jsx-runtime`, so the
+package needs `@types/react`, because `react` ships no types. Source files need
+no `import React`. `react.json` extends `web.json` and keeps its `nodenext`
+resolution, so declarations of React libraries stay valid for Node consumers.
+
+Remotion's default webpack bundler passes the raw `tsconfig.json` of the package
+to esbuild and does not follow `extends`. esbuild then compiles JSX with the
+classic runtime, which works because Remotion puts `React` on `globalThis`. Its
+resolver also does not map a `./file.js` import to `file.tsx`. Set
+`extensionAlias` in the `remotion.config.ts` of the package with
+`Config.overrideBundlerConfig`, which applies to the webpack and the rspack
+bundler. Run Remotion commands from the package folder, because Remotion reads
+`remotion.config.ts` and `tsconfig.json` from the folder of the closest
+`package.json`:
+
+```ts
+import { Config } from '@remotion/cli/config';
+
+Config.overrideBundlerConfig((config) => ({
+  ...config,
+  resolve: {
+    ...config.resolve,
+    extensionAlias: {
+      ...config.resolve?.extensionAlias,
+      '.js': ['.ts', '.tsx', '.js'],
+    },
+  },
+}));
+```
+
 ### `"include": []`
 
 The base config includes no files, so a tsconfig that extends it lists its own

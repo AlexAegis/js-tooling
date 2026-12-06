@@ -1,6 +1,6 @@
 import { createMockLogger } from '@alexaegis/logging/mocks';
 import { match, type JsonMatcherFrom } from '@alexaegis/match';
-import type { PackageJson } from '@alexaegis/workspace-tools';
+import type { PackageArchetype, PackageJson } from '@alexaegis/workspace-tools';
 import type {
 	AutotoolPluginFactory,
 	AutotoolPluginObject,
@@ -48,6 +48,65 @@ describe('autotool-plugin-ts', () => {
 		const plugin = await (library.default as AutotoolPluginFactory)(defaultOptions);
 
 		expect(plugin).toBeDefined();
+	});
+
+	describe('archetype selection', () => {
+		interface PackageElement {
+			packageKind?: string;
+			targetFile?: string;
+			packageJsonFilter?: JsonMatcherFrom<PackageJson>;
+			templateVariables?: { flavour?: string };
+			data?: { devDependencies?: Record<string, string> };
+		}
+
+		const regularElementsMatching = async (
+			packageJson: PackageJson,
+			isWanted: (element: PackageElement) => boolean,
+		): Promise<PackageElement[]> => {
+			const plugin = (await (library.default as AutotoolPluginFactory)(
+				defaultOptions,
+			)) as AutotoolPluginObject;
+			return (plugin.elements as unknown as PackageElement[]).filter(
+				(element) =>
+					element.packageKind === 'regular' &&
+					isWanted(element) &&
+					(element.packageJsonFilter === undefined ||
+						match(packageJson, element.packageJsonFilter)),
+			);
+		};
+
+		it.each<[PackageArchetype | undefined, string | undefined, boolean]>([
+			[undefined, undefined, false],
+			[{ platform: 'web', language: 'ts' }, 'web', false],
+			[{ platform: 'web', framework: 'vue', language: 'ts' }, 'web', false],
+			[{ platform: 'node', language: 'ts' }, 'node', false],
+			[{ language: 'ts' }, 'node', false],
+			[{ platform: 'web', framework: 'svelte', language: 'ts' }, undefined, false],
+			[{ platform: 'web', framework: 'sveltekit', language: 'ts' }, undefined, false],
+			[{ platform: 'web', framework: 'react', language: 'ts' }, 'react', true],
+			[{ platform: 'web', framework: 'remotion', language: 'ts' }, 'react', true],
+			[{ platform: 'node', framework: 'react', language: 'ts' }, 'node', false],
+			[{ platform: 'web', framework: 'react', language: 'js' }, 'web', false],
+		])(
+			'should give the archetype %j the tsconfig flavour %s and @types/react: %s',
+			async (archetype, expectedFlavour, expectedTypesReact) => {
+				const packageJson: PackageJson = archetype === undefined ? {} : { archetype };
+
+				const tsconfigElements = await regularElementsMatching(
+					packageJson,
+					(element) => element.targetFile === 'tsconfig.json',
+				);
+				const typesReactElements = await regularElementsMatching(
+					packageJson,
+					(element) => element.data?.devDependencies?.['@types/react'] !== undefined,
+				);
+
+				expect(
+					tsconfigElements.map((element) => element.templateVariables?.flavour),
+				).toEqual(expectedFlavour === undefined ? [] : [expectedFlavour]);
+				expect(typesReactElements).toHaveLength(expectedTypesReact ? 1 : 0);
+			},
+		);
 	});
 
 	it('should not duplicate @alexaegis/ts in root devDependencies', async () => {
