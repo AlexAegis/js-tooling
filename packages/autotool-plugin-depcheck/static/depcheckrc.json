@@ -11,6 +11,7 @@
 		"@sveltejs/*",
 		"@types/eslint",
 		"@types/node",
+		"@types/react",
 		"@types/yargs",
 		"@typescript-eslint/*",
 		"@vitest/coverage-v8",
