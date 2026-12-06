@@ -32,6 +32,7 @@
 			"./base": "./base.json",
 			"./node": "./node.json",
 			"./package.json": "./package.json",
+			"./react": "./react.json",
 			"./svelte": "./svelte.json",
 			"./web": "./web.json"
 		}
@@ -41,6 +42,7 @@
 		"base.json",
 		"dist",
 		"node.json",
+		"react.json",
 		"svelte.json",
 		"web.json"
 	],
@@ -93,6 +95,7 @@
 		"./base": "./base.json",
 		"./node": "./node.json",
 		"./package.json": "./package.json",
+		"./react": "./react.json",
 		"./svelte": "./svelte.json",
 		"./web": "./web.json"
 	},
