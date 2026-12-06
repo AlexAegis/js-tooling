@@ -13,6 +13,8 @@ These packages only contain configurations, that could be independently used
 
 - [commitlint-config](packages/commitlint-config/)
 - [eslint-config-core](packages/eslint-config-core/)
+- [eslint-config-react](packages/eslint-config-react/)
+- [eslint-config-svelte](packages/eslint-config-svelte/)
 - [eslint-config-vitest](packages/eslint-config-vitest/)
 - [lint-staged-config](packages/lint-staged-config/)
 - [prettier-config](packages/prettier-config/)
