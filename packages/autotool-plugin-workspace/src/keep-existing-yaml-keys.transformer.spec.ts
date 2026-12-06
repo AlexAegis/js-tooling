@@ -42,45 +42,52 @@ describe('keepExistingYamlKeys', () => {
 		await rm(rootPath, { recursive: true, force: true });
 	});
 
-	it('should return the template when there is no file', () => {
+	it('should return the template when the target file does not exist', () => {
 		expect(keepExistingYamlKeys(targetPath, logger)(template)).toBe(template);
 		expect(mockLogger.warn).not.toHaveBeenCalled();
 	});
 
-	it('should keep a key of the file that the template lacks and report it', async () => {
+	it('should preserve an extra key from the existing file and log it', async () => {
 		await writeFile(targetPath, managedWithViteOverride);
 
 		expect(keepExistingYamlKeys(targetPath, logger)(template)).toBe(
 			`${template}  vite: ^8.1.0\n`,
 		);
 		expect(mockLogger.info).toHaveBeenCalledWith(
-			`${targetPath} keeps keys that the template lacks: overrides.vite`,
+			`Preserving extra keys in ${targetPath}: overrides.vite`,
 		);
 	});
 
-	it('should return the file as it is when its kept keys cannot be written', async () => {
+	it('should leave the existing file unchanged when the merged YAML cannot be serialized', async () => {
 		const aliased = '# managed-by-autotool\npackages: &globs\n  - apps/*\nextra: *globs\n';
 		await writeFile(targetPath, aliased);
 
 		expect(keepExistingYamlKeys(targetPath, logger)(template)).toBe(aliased);
-		expect(mockLogger.warn).toHaveBeenCalledOnce();
+		expect(mockLogger.warn).toHaveBeenCalledWith(
+			expect.stringContaining(`Leaving ${targetPath} unchanged:`),
+		);
 	});
 
-	it('should return the template with a warning when the file does not parse', async () => {
+	it('should return the template and warn when the existing file fails to parse', async () => {
 		await writeFile(targetPath, '# managed-by-autotool\noverrides: [vite\n');
 
 		expect(keepExistingYamlKeys(targetPath, logger)(template)).toBe(template);
-		expect(mockLogger.warn).toHaveBeenCalledOnce();
+		expect(mockLogger.warn).toHaveBeenCalledWith(
+			expect.stringContaining(`Overwriting ${targetPath} with template:`),
+		);
 	});
 
-	it('should return the template with a warning when the file cannot be read', async () => {
+	it('should return the template and warn when the existing file cannot be read', async () => {
 		await mkdir(targetPath);
 
 		expect(keepExistingYamlKeys(targetPath, logger)(template)).toBe(template);
-		expect(mockLogger.warn).toHaveBeenCalledOnce();
+		expect(mockLogger.warn).toHaveBeenCalledWith(
+			`Failed to read ${targetPath} (overwriting with template):`,
+			expect.any(Error),
+		);
 	});
 
-	it('should keep the keys of the pnpm-workspace.yaml of the workspace root through the plugin', async () => {
+	it('should preserve extra keys in the workspace root pnpm-workspace.yaml through the plugin', async () => {
 		await writeFile(targetPath, managedWithViteOverride);
 		const rootWorkspacePackage: WorkspacePackage = {
 			workspacePackagePatterns: [],

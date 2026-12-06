@@ -4,15 +4,15 @@ import { isMap, isNode, isScalar, parseDocument, type Pair, type YAMLMap } from 
 export type TemplateYamlMergeResult =
 	| { kind: 'template'; content: string }
 	| { kind: 'merged'; content: string; keptKeyPaths: string[] }
-	| { kind: 'unreadableExisting'; content: string; problem: string }
-	| { kind: 'unmergeable'; content: string; problem: string };
+	| { kind: 'invalidExisting'; content: string; reason: string }
+	| { kind: 'unmergeable'; content: string; reason: string };
 
 const keyName = (pair: Pair): string => String(isScalar(pair.key) ? pair.key.value : pair.key);
 
 const findScalarKeyPair = (map: YAMLMap, name: string): Pair | undefined =>
 	map.items.find((pair) => isScalar(pair.key) && keyName(pair) === name);
 
-const takeCommentAbove = (pair: Pair, map: YAMLMap): void => {
+const attachCommentWithoutMark = (pair: Pair, map: YAMLMap): void => {
 	if (!isNode(pair.key)) {
 		return;
 	}
@@ -31,7 +31,7 @@ const takeCommentAbove = (pair: Pair, map: YAMLMap): void => {
 	}
 };
 
-const addPairsMissingFromTemplate = (
+const mergeMissingPairs = (
 	templateMap: YAMLMap,
 	existingMap: YAMLMap,
 	parentPath: string[],
@@ -43,36 +43,44 @@ const addPairsMissingFromTemplate = (
 			: undefined;
 
 		if (!templatePair) {
-			takeCommentAbove(existingPair, existingMap);
+			attachCommentWithoutMark(existingPair, existingMap);
 			templateMap.items.push(existingPair);
 			return path.join('.');
 		}
 
 		return isMap(templatePair.value) && isMap(existingPair.value)
-			? addPairsMissingFromTemplate(templatePair.value, existingPair.value, path)
+			? mergeMissingPairs(templatePair.value, existingPair.value, path)
 			: [];
 	});
 
 /**
- * Returns the template with every mapping key of the existing file that the
- * template lacks, at any depth. On a key that both define, the template value
- * wins. When both values are mappings, they merge by the same rules. The
- * comments of the template stay, and so does the comment above each kept key,
- * without the mark.
+ * Merges extra mapping keys from `existingContent` into `templateContent`
+ * recursively. Template values take precedence on conflicting scalar keys unless
+ * both values are mappings. Template comments are kept. Leading comments on
+ * preserved keys are kept without `AUTOTOOL_MARK` lines.
  *
- * - No existing file, or one without content: the template, as `template`.
- * - An existing file that does not parse, or whose content is not a mapping:
- *   the template, as `unreadableExisting`.
- * - Kept keys that cannot be written, such as an alias whose anchor is not
- *   kept or now comes after it: the existing file as it is, as `unmergeable`.
+ * Result kinds:
+ * - `template`: `existingContent` is missing, has no YAML content or adds no
+ *   extra keys (`content` is `templateContent`).
+ * - `merged`: extra keys merge into the template (`keptKeyPaths` lists their
+ *   paths).
+ * - `invalidExisting`: `existingContent` fails to parse or is not a YAML
+ *   mapping (`content` is `templateContent`).
+ * - `unmergeable`: merged YAML fails to serialize (for example, a preserved
+ *   alias references a missing or reordered anchor). `content` is
+ *   `existingContent` unchanged.
  */
 export const mergeTemplateYaml = (
 	templateContent: string,
 	existingContent: string | undefined,
 ): TemplateYamlMergeResult => {
 	const templateDocument = parseDocument(templateContent);
-	if (templateDocument.errors.length > 0 || !isMap(templateDocument.contents)) {
-		throw new Error('template is not a YAML mapping');
+	if (templateDocument.errors.length > 0) {
+		const details = templateDocument.errors.map((error) => error.message).join('; ');
+		throw new Error(`Failed to parse template YAML: ${details}`);
+	}
+	if (!isMap(templateDocument.contents)) {
+		throw new Error('Template YAML is not a mapping');
 	}
 
 	if (existingContent === undefined) {
@@ -82,9 +90,9 @@ export const mergeTemplateYaml = (
 	const existingDocument = parseDocument(existingContent);
 	if (existingDocument.errors.length > 0) {
 		return {
-			kind: 'unreadableExisting',
+			kind: 'invalidExisting',
 			content: templateContent,
-			problem: existingDocument.errors.map((error) => error.message).join('; '),
+			reason: existingDocument.errors.map((error) => error.message).join('; '),
 		};
 	}
 
@@ -94,13 +102,13 @@ export const mergeTemplateYaml = (
 
 	if (!isMap(existingDocument.contents)) {
 		return {
-			kind: 'unreadableExisting',
+			kind: 'invalidExisting',
 			content: templateContent,
-			problem: 'not a YAML mapping',
+			reason: 'not a YAML mapping',
 		};
 	}
 
-	const keptKeyPaths = addPairsMissingFromTemplate(
+	const keptKeyPaths = mergeMissingPairs(
 		templateDocument.contents,
 		existingDocument.contents,
 		[],
@@ -116,6 +124,10 @@ export const mergeTemplateYaml = (
 			keptKeyPaths,
 		};
 	} catch (error) {
-		return { kind: 'unmergeable', content: existingContent, problem: String(error) };
+		return {
+			kind: 'unmergeable',
+			content: existingContent,
+			reason: error instanceof Error ? error.message : String(error),
+		};
 	}
 };

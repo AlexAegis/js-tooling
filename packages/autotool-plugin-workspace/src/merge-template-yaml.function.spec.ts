@@ -27,7 +27,7 @@ describe('mergeTemplateYaml', () => {
 		});
 	});
 
-	it('should return the template unchanged when the existing file has no key that the template lacks', () => {
+	it('should return the template unchanged when the existing file has no extra keys', () => {
 		const existing = `packages:
   - apps/*
 minimumReleaseAge: 0
@@ -45,7 +45,7 @@ allowBuilds:
 		expect(mergeTemplateYaml(template, '')).toEqual({ kind: 'template', content: template });
 	});
 
-	it('should keep a nested key of the existing file beside the keys of the template', () => {
+	it('should merge nested extra keys into existing template mappings', () => {
 		const existing = `# managed-by-autotool
 # vitest needs vite 6 or later
 overrides:
@@ -56,6 +56,10 @@ overrides:
 
 		expect(result.kind).toBe('merged');
 		expect(result.kind === 'merged' && result.keptKeyPaths).toEqual(['overrides.vite']);
+		expect(result.kind === 'merged' && result.content).not.toContain(
+			'vitest needs vite 6 or later',
+		);
+		expect(result.kind === 'merged' && result.content).toContain('# keep the delay short');
 		expect(result.kind === 'merged' && parse(result.content)).toEqual({
 			packages: ['packages/*'],
 			minimumReleaseAge: 480,
@@ -64,7 +68,7 @@ overrides:
 		});
 	});
 
-	it('should keep a top-level key of the existing file with its comment', () => {
+	it('should preserve a top-level extra key and its leading comment', () => {
 		const existing = `# managed-by-autotool
 packages:
   - packages/*
@@ -86,7 +90,7 @@ patchedDependencies:
 		);
 	});
 
-	it('should keep the comment above the first key of a kept nested mapping', () => {
+	it('should preserve the comment above the first key inside a merged nested mapping', () => {
 		const existing = `# managed-by-autotool
 overrides:
   # vitest 4 needs vite 6 or later
@@ -98,7 +102,7 @@ overrides:
 		expect(result.content).toContain('  # vitest 4 needs vite 6 or later\n  vite: ^8.1.0\n');
 	});
 
-	it('should not copy the mark when the first key of the existing file is kept', () => {
+	it('should strip the autotool marker comment when preserving the first top-level key', () => {
 		const existing = `# managed-by-autotool
 # notes on this workspace
 catalog:
@@ -117,7 +121,7 @@ packages:
 		["'1'", '1'],
 		['1', "'1'"],
 	])(
-		'should match the template key %s with the existing key %s by its text',
+		'should match template key %s with existing key %s by string value',
 		(templateKey, existingKey) => {
 			const keyTemplate = `# managed-by-autotool\noverrides:\n  ${templateKey}: b\n`;
 
@@ -128,7 +132,7 @@ packages:
 		},
 	);
 
-	it('should keep the text of the template when it keeps a key', () => {
+	it('should leave template formatting and comments intact when preserving extra keys', () => {
 		const existing = 'onlyBuiltDependencies:\n  - esbuild\n';
 
 		const result = mergeTemplateYaml(template, existing);
@@ -136,7 +140,7 @@ packages:
 		expect(result.kind === 'merged' && result.content.startsWith(template)).toBe(true);
 	});
 
-	it('should let the template win on a key that both define', () => {
+	it('should prefer the template value when a key exists in both files', () => {
 		const existing = `minimumReleaseAge: 0
 packages:
   - apps/*
@@ -155,22 +159,22 @@ overrides:
 		});
 	});
 
-	it('should report an existing file that does not parse and return the template', () => {
+	it('should return the template and report an error when the existing file fails to parse', () => {
 		const result = mergeTemplateYaml(template, 'overrides: [vite\n');
 
-		expect(result.kind).toBe('unreadableExisting');
-		expect(result.kind === 'unreadableExisting' && result.content).toBe(template);
+		expect(result.kind).toBe('invalidExisting');
+		expect(result.kind === 'invalidExisting' && result.content).toBe(template);
 	});
 
-	it('should report an existing file that is not a mapping and return the template', () => {
+	it('should return the template and report an error when the existing file is not a YAML mapping', () => {
 		expect(mergeTemplateYaml(template, '- packages/*\n')).toEqual({
-			kind: 'unreadableExisting',
+			kind: 'invalidExisting',
 			content: template,
-			problem: 'not a YAML mapping',
+			reason: 'not a YAML mapping',
 		});
 	});
 
-	it('should return the existing file as it is when a kept alias points outside the kept keys', () => {
+	it('should return the existing file unchanged when a preserved alias references a missing anchor', () => {
 		const existing = `minimumReleaseAge: &age 0
 extraAge: *age
 `;
@@ -179,15 +183,62 @@ extraAge: *age
 
 		expect(result.kind).toBe('unmergeable');
 		expect(result.content).toBe(existing);
+		expect(result.kind === 'unmergeable' && result.reason).not.toMatch(/^Error:/);
+	});
+
+	it('should return the existing file unchanged when a preserved alias precedes its reordered anchor', () => {
+		const existing = `shared: &shared
+  foo: 1
+overrides:
+  vite: *shared
+`;
+
+		const result = mergeTemplateYaml(template, existing);
+
+		expect(result.kind).toBe('unmergeable');
+		expect(result.content).toBe(existing);
+	});
+
+	it('should preserve a non-scalar YAML key from the existing file', () => {
+		const existing = '? [a, b]\n: 1\n';
+
+		const result = mergeTemplateYaml(template, existing);
+
+		expect(result.kind).toBe('merged');
+		expect(result.kind === 'merged' && result.content).toContain('? [ a, b ]\n: 1\n');
+	});
+
+	it('should be idempotent across repeated merges', () => {
+		const existing = `# managed-by-autotool
+overrides:
+  # vitest 4 needs vite 6 or later
+  vite: ^8.1.0
+
+# local patch
+patchedDependencies:
+  foo@1.0.0: patches/foo@1.0.0.patch
+`;
+
+		const first = mergeTemplateYaml(template, existing);
+		const second = mergeTemplateYaml(template, first.content);
+
+		expect(first.kind).toBe('merged');
+		expect(second).toEqual(first);
+	});
+
+	it('should throw when the template fails to parse', () => {
+		expect(() => mergeTemplateYaml('overrides: [vite\n', undefined)).toThrow(
+			/^Failed to parse template YAML:/,
+		);
 	});
 
 	it('should throw when the template is not a mapping', () => {
 		expect(() => mergeTemplateYaml('- a\n', undefined)).toThrow(
-			'template is not a YAML mapping',
+			'Template YAML is not a mapping',
 		);
 	});
 
-	it('should keep the distributed template as it is when it keeps a key', () => {
+	it('should leave the distributed pnpm-workspace.yaml template unchanged when appending an extra key', () => {
 		const distributedTemplate = readFileSync(
 			join(import.meta.dirname, '..', 'static', 'pnpm-workspace.yaml'),
 			'utf8',

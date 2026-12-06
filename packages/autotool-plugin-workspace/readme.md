@@ -6,18 +6,18 @@
 
 ## pnpm-workspace.yaml
 
-Writes the template into a `pnpm-workspace.yaml` that has the
-`managed-by-autotool` mark, or that does not exist yet. Mapping keys of the
-existing file that the template lacks stay, also nested ones such as
-`overrides.vite`, with the comment above them. On a key that both define, the
-template value wins. When both values are mappings, they merge by the same
-rules.
+This plugin writes the `pnpm-workspace.yaml` template when the file does not
+exist or contains the `managed-by-autotool` marker. Extra mapping keys in an
+existing file (including nested keys such as `overrides.vite`) are preserved
+with their leading comments. When a key exists in both files, the template value
+takes precedence unless both values are mappings, which merge recursively.
 
-- A comment above a key that the template also defines is dropped. The comment
-  of the template stays.
-- A key that an older template wrote and a newer template dropped also stays.
-  Remove it by hand.
-- A managed file that does not parse, or that is not a mapping, gets the
-  template, without kept keys.
-- When the kept keys cannot be written, such as an alias whose anchor is not
-  kept or now comes after it, the file stays unchanged and autotool warns.
+- Existing comments above keys defined in the template are dropped. Template
+  comments are kept.
+- Keys removed in a newer template remain in existing files until deleted
+  manually.
+- If a managed file fails to parse or is not a YAML mapping, autotool overwrites
+  it with the template without preserving existing keys.
+- If the merged YAML cannot be serialized (for example, when a preserved alias
+  references a missing or reordered anchor), autotool logs a warning and leaves
+  the file unchanged.

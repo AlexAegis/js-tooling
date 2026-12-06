@@ -9,15 +9,15 @@ const readExistingFile = (path: string, logger: PluginLogger): string | undefine
 		return readFileSync(path, { encoding: 'utf8' });
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-			logger.warn(`${path} could not be read, no key kept:`, error);
+			logger.warn(`Failed to read ${path} (overwriting with template):`, error);
 		}
 		return undefined;
 	}
 };
 
 /**
- * Keeps the mapping keys of the file at `targetPath` that the distributed
- * template lacks, as `mergeTemplateYaml` describes.
+ * Creates a `fileCopy` transformer that preserves extra YAML mapping keys from
+ * the existing file at `targetPath` when applying a template.
  */
 export const keepExistingYamlKeys =
 	(targetPath: string, logger: PluginLogger): Transformer =>
@@ -30,18 +30,16 @@ export const keepExistingYamlKeys =
 			}
 			case 'merged': {
 				logger.info(
-					`${targetPath} keeps keys that the template lacks: ${result.keptKeyPaths.join(', ')}`,
+					`Preserving extra keys in ${targetPath}: ${result.keptKeyPaths.join(', ')}`,
 				);
 				break;
 			}
-			case 'unreadableExisting': {
-				logger.warn(
-					`${targetPath} replaced with the template, no key kept: ${result.problem}`,
-				);
+			case 'invalidExisting': {
+				logger.warn(`Overwriting ${targetPath} with template: ${result.reason}`);
 				break;
 			}
 			case 'unmergeable': {
-				logger.warn(`${targetPath} left unchanged: ${result.problem}`);
+				logger.warn(`Leaving ${targetPath} unchanged: ${result.reason}`);
 				break;
 			}
 		}
