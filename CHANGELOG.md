@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.18.2](https://github.com/AlexAegis/js-tooling/compare/v0.18.1...v0.18.2) (2026-12-14)
+
+### Features
+
+* **autotool-plugin-depcheck:** ignore @types/react ([6283167](https://github.com/AlexAegis/js-tooling/commit/628316714460f4a19813ec77ea52436a442d8f14))
+* **autotool-plugin-eslint:** write the react eslint config into react archetypes ([ae3f7be](https://github.com/AlexAegis/js-tooling/commit/ae3f7be04a4045fed6f513981b92b58259c5cdf1))
+* **autotool-plugin-ts:** select the react tsconfig for react archetypes ([5854308](https://github.com/AlexAegis/js-tooling/commit/5854308bc08151816b94934f80a73043963d8f37))
+* **eslint-config-react:** add the react eslint config ([2fc2eee](https://github.com/AlexAegis/js-tooling/commit/2fc2eee8a1f648759b718dd99f3d502042ec0e9c))
+* **ts:** add the react config ([dbdf456](https://github.com/AlexAegis/js-tooling/commit/dbdf4567f5ddf9b0e21c46e6752323ffabe02363))
+* **workspace-tools:** classify the react archetypes ([d709e0a](https://github.com/AlexAegis/js-tooling/commit/d709e0a706c63fcc0c8cd94ec72530bd2eeba8d3))
+
+### Bug Fixes
+
+* **autotool-plugin-github:** harden ci permissions, actions and sync templates ([a2ce9c2](https://github.com/AlexAegis/js-tooling/commit/a2ce9c20c1338f585b9297dcddee7826efc1847d))
+* **autotool-plugin-workspace:** harden git origin parsing and workspace plugins ([82099ef](https://github.com/AlexAegis/js-tooling/commit/82099ef90cb31bf45ce1fac10563c8776e1fb234))
+* **autotool-plugin-workspace:** keep the pnpm-workspace.yaml keys that the template lacks ([0c9dcd6](https://github.com/AlexAegis/js-tooling/commit/0c9dcd6fbe1acdde554e7708c359fc44a92ca770))
+* **common:** harden object utilities against prototype pollution and regex state ([2d2fa6e](https://github.com/AlexAegis/js-tooling/commit/2d2fa6ed869d3a231cdc7970a495929e34b658aa))
+* **fs:** fix upward directory walks, shebangs and executable mode bits ([5dcd0c2](https://github.com/AlexAegis/js-tooling/commit/5dcd0c2e066b97d13705d0b7fbcf51757977956e))
+* **nuke:** enforce realpath confinement, skipNodeModules and overlap pruning ([e312587](https://github.com/AlexAegis/js-tooling/commit/e31258713589d1d3ce22402294882c3c8b483750))
+* **remark-preset:** harden link validation, lint-staged quoting and lint configs ([27103ff](https://github.com/AlexAegis/js-tooling/commit/27103ff730f0bb28a0a1ef0a9c14710e65fb44b7))
+
 ## [0.18.1](https://github.com/AlexAegis/js-tooling/compare/v0.18.0...v0.18.1) (2026-11-24)
 
 ### Bug Fixes
