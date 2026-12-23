@@ -2058,6 +2058,46 @@ importers:
         specifier: ^3.9.10
         version: 3.9.10
 
+  packages/lint-file-lines:
+    dependencies:
+      '@eslint/config-array':
+        specifier: ^0.23.7
+        version: 0.23.7(supports-color@10.2.2)
+      eslint:
+        specifier: ^10.13.0
+        version: 10.13.0(jiti@2.7.0)(supports-color@10.2.2)
+    devDependencies:
+      '@alexaegis/eslint-config-core':
+        specifier: workspace:^
+        version: link:../eslint-config-core
+      '@alexaegis/eslint-config-vitest':
+        specifier: workspace:^
+        version: link:../eslint-config-vitest
+      '@alexaegis/ts':
+        specifier: workspace:^
+        version: link:../ts
+      '@alexaegis/vite':
+        specifier: workspace:^
+        version: link:../vite
+      '@alexaegis/vitest':
+        specifier: workspace:^
+        version: link:../vitest
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+      publint:
+        specifier: ^0.3.25
+        version: 0.3.25
+      vite:
+        specifier: ^8.3.5
+        version: 8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite-plugin-dts:
+        specifier: ^5.1.2
+        version: 5.1.2(rolldown@1.2.15)(rollup@4.65.0)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+      vitest:
+        specifier: ^5.0.5
+        version: 5.0.5(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(jsdom@30.1.3)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/lint-staged-config:
     dependencies:
       '@alexaegis/fs':
@@ -3395,8 +3435,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint/config-array@0.23.5':
-    resolution: {integrity: sha512-Y3kKLvC1dvTOT+oGlqNQ1XLqK6D1HU2YXPc52NmAlJZbMMWDzGYXMiPRJ8TYD39muD/OTjlZmNJ4ib7dvSrMBA==}
+  '@eslint/config-array@0.23.7':
+    resolution: {integrity: sha512-Ix1tmZjA7/OmE7ROAfORe83hVnqlDzLpZVHFjHQt5mvLm1U03qMexpaxKqFIL362QV32SoPaZqmKQr3tdqFY2w==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
   '@eslint/config-helpers@0.7.0':
@@ -8581,11 +8621,11 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@eslint/config-array@0.23.5(supports-color@10.2.2)':
+  '@eslint/config-array@0.23.7(supports-color@10.2.2)':
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 10.2.6
+      minimatch: 11.0.10
     transitivePeerDependencies:
       - supports-color
 
@@ -10445,7 +10485,7 @@ snapshots:
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.13.0(jiti@2.7.0)(supports-color@10.2.2))
       '@eslint-community/regexpp': 4.12.2
-      '@eslint/config-array': 0.23.5(supports-color@10.2.2)
+      '@eslint/config-array': 0.23.7(supports-color@10.2.2)
       '@eslint/config-helpers': 0.7.0
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3

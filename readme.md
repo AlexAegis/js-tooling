@@ -16,6 +16,7 @@ These packages only contain configurations, that could be independently used
 - [eslint-config-react](packages/eslint-config-react/)
 - [eslint-config-svelte](packages/eslint-config-svelte/)
 - [eslint-config-vitest](packages/eslint-config-vitest/)
+- [lint-file-lines](packages/lint-file-lines/)
 - [lint-staged-config](packages/lint-staged-config/)
 - [prettier-config](packages/prettier-config/)
 - [remark-preset](packages/remark-preset/)
