@@ -266,6 +266,9 @@ importers:
       '@alexaegis/eslint-config-core':
         specifier: workspace:^
         version: link:packages/eslint-config-core
+      '@alexaegis/lint-file-lines':
+        specifier: workspace:^
+        version: link:packages/lint-file-lines
       '@alexaegis/nuke':
         specifier: workspace:^
         version: link:packages/nuke
