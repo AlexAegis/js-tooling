@@ -3,7 +3,7 @@
 name: Feature Request
 description: Request a feature
 title: '[Feature]: '
-labels: ['enhancement']
+labels: ['enhancement', 'triage']
 assignees:
   - AlexAegis
 body:
