@@ -93,6 +93,49 @@ describe('derivePublishedPackageFields', () => {
 		expect(result?.files).toEqual(['dist', 'static', 'templates']);
 	});
 
+	it('should sort files with a ! that does not start an entry', () => {
+		const result = derivePublishedPackageFields({ files: ['b!', 'a'] });
+
+		expect(result?.files).toEqual(['a', 'b!', 'dist']);
+	});
+
+	it.each([
+		{
+			files: ['static', 'src', 'dist', 'base.json', '!src/**/*.spec.ts'],
+			expected: ['static', 'src', 'dist', 'base.json', '!src/**/*.spec.ts'],
+		},
+		{
+			files: ['src', '!dist/**/*.map', 'templates', '!templates/drafts'],
+			expected: [
+				'src',
+				'base.json',
+				'dist',
+				'static',
+				'!dist/**/*.map',
+				'templates',
+				'!templates/drafts',
+			],
+		},
+		{
+			files: ['!dist/**/*.map'],
+			expected: ['base.json', 'dist', 'static', '!dist/**/*.map'],
+		},
+	])(
+		'should add missing entries to $files before the first negated one',
+		({ files, expected }) => {
+			const result = derivePublishedPackageFields({
+				files,
+				exports: {
+					'./cicd': './static/cicd.yml',
+					'./funding': './static/funding.yml',
+					'./base': './base.json',
+				},
+			});
+
+			expect(result?.files).toEqual(expected);
+		},
+	);
+
 	it('should keep a handwritten declaration exported as a string in src', () => {
 		const result = derivePublishedPackageFields({
 			exports: { './types': './src/types.d.ts' },

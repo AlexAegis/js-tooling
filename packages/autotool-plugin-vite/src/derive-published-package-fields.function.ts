@@ -91,9 +91,24 @@ const toPublishedExport = (
 	);
 };
 
+const addFiles = (existingFiles: string[], requiredFiles: string[]): string[] => {
+	const firstNegatedIndex = existingFiles.findIndex((file) => file.startsWith('!'));
+	if (firstNegatedIndex === -1) {
+		return [...new Set([...existingFiles, ...requiredFiles])].toSorted(compareByCodeUnit);
+	}
+
+	const missingFiles = [...new Set(requiredFiles)]
+		.filter((file) => !existingFiles.includes(file))
+		.toSorted(compareByCodeUnit);
+	return existingFiles.toSpliced(firstNegatedIndex, 0, ...missingFiles);
+};
+
 /**
  * Derives `files` and `publishConfig.exports` from `exports`, where the types
  * point into `src` for the workspace and into `dist` once published.
+ *
+ * `files` is sorted, except when it has a `!` entry, which only applies to the
+ * entries before it. Missing entries are then added before the first `!` entry.
  *
  * Returns `undefined` for an `exports` or `files` shape it does not support.
  */
@@ -128,9 +143,5 @@ export const derivePublishedPackageFields = (
 		})
 		.filter((path): path is string => !!path);
 
-	const files = [...new Set([...existingFiles, 'dist', ...exportedPaths])].toSorted(
-		compareByCodeUnit,
-	);
-
-	return { files, publishConfigExports };
+	return { files: addFiles(existingFiles, ['dist', ...exportedPaths]), publishConfigExports };
 };
