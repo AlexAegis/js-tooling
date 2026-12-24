@@ -81,6 +81,7 @@
 	"dependencies": {
 		"@alexaegis/logging": "workspace:^",
 		"autotool-plugin": "^0.8.0",
+		"semver": "^7.8.6",
 		"yaml": "^2.9.1"
 	},
 	"devDependencies": {
@@ -92,6 +93,7 @@
 		"@alexaegis/vitest": "workspace:^",
 		"@alexaegis/workspace-tools": "workspace:^",
 		"@types/node": "^24.19.2",
+		"@types/semver": "^7.8.0",
 		"publint": "^0.3.25",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.5",

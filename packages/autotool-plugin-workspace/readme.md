@@ -4,6 +4,12 @@
 [![ci](https://github.com/AlexAegis/js-tooling/actions/workflows/cicd.yml/badge.svg)](https://github.com/AlexAegis/js-tooling/actions/workflows/cicd.yml)
 [![codacy](https://app.codacy.com/project/badge/Grade/7939332dc9454dc1b0529e720ff902e6)](https://www.codacy.com/gh/AlexAegis/js-tooling/dashboard?utm_source=github.com&utm_medium=referral&utm_content=AlexAegis/js-tooling&utm_campaign=Badge_Grade)
 
+## packageManager
+
+This plugin writes the `packageManager` field of the root `package.json`. The
+same or a newer version of the same package manager stays with its hash, so an
+update by `npm-check-updates` keeps matching the lockfile.
+
 ## pnpm-workspace.yaml
 
 This plugin writes the `pnpm-workspace.yaml` template when the file does not

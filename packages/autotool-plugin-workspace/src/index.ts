@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import rootPackageJson from '../../../package.json' with { type: 'json' };
 import packageJson from '../package.json' with { type: 'json' };
 import { keepExistingYamlKeys } from './keep-existing-yaml-keys.transformer.js';
+import { keepNewerPackageManager } from './keep-newer-package-manager.function.js';
 
 const PNPM_WORKSPACE_FILE_NAME = 'pnpm-workspace.yaml';
 
@@ -142,9 +143,12 @@ export const plugin: AutotoolPlugin = (
 						npm: undefined,
 						pnpm: '>=9',
 					},
-					packageManager: rootPackageJson.packageManager as NonNullable<
-						PackageJson['packageManager']
-					>,
+					packageManager: keepNewerPackageManager(
+						rootPackageJson.packageManager as NonNullable<
+							PackageJson['packageManager']
+						>,
+						options.rootWorkspacePackage.packageJson.packageManager,
+					),
 					// typedoc reads only this field
 					// pnpm warns when it differs from pnpm-workspace.yaml
 					workspaces: ['apps/*', 'examples/*', 'fixtures/*', 'libs/*', 'packages/*'],

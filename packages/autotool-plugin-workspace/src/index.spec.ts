@@ -13,6 +13,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import rootPackageJson from '../../../package.json' with { type: 'json' };
 import * as library from './index.js';
 
 const getRepositoryElementUrl = async (
@@ -164,6 +165,49 @@ describe('autotool-plugin-workspace', () => {
 		expect(overrideMajor).toBeDefined();
 		expect(engineMajors.length).toBeGreaterThan(0);
 		expect(new Set(engineMajors)).toEqual(new Set([overrideMajor]));
+	});
+
+	describe('packageManager', () => {
+		const templatePackageManager = rootPackageJson.packageManager;
+		const templateVersion = templatePackageManager.replace('pnpm@', '');
+		const [templateMajor] = templateVersion.split('.', 1);
+
+		const getPackageManager = async (declared: string | undefined): Promise<unknown> => {
+			const plugin = (await (library.default as AutotoolPluginFactory)({
+				...defaultOptions,
+				rootWorkspacePackage: {
+					...rootWorkspacePackage,
+					packageJson: { packageManager: declared } as PackageJson,
+				},
+			})) as AutotoolPluginObject;
+			const elements = plugin.elements as unknown as {
+				data?: { packageManager?: string };
+			}[];
+			return elements.find((element) => element.data?.packageManager !== undefined)?.data
+				?.packageManager;
+		};
+
+		it.each([
+			`pnpm@${Number(templateMajor) + 1}.0.0`,
+			`pnpm@${templateMajor}.999.0`,
+			`pnpm@${templateMajor}.999.0+sha512.0123abcd`,
+			`pnpm@${templateVersion}+sha512.0123abcd`,
+		])('should keep the same or newer version %s', async (declared) => {
+			expect(await getPackageManager(declared)).toBe(declared);
+		});
+
+		it.each([
+			undefined,
+			'',
+			'pnpm',
+			'pnpm@latest',
+			'pnpm@9.1.2',
+			`pnpm@${templateVersion}-rc.1`,
+			'yarn@999.0.0',
+			'npm@999.0.0',
+		])('should replace %j with the version of the template', async (declared) => {
+			expect(await getPackageManager(declared)).toBe(templatePackageManager);
+		});
 	});
 
 	describe('normalizeGitOriginUrl', () => {
