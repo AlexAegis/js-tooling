@@ -361,6 +361,25 @@ describe('reorderObject', () => {
 		expect(sortObject([1, '1', 2, '1'])).toEqual([1, '1', '1', 2]);
 	});
 
+	it('should keep the order of arrays with a negated pattern', () => {
+		const files = ['src', 'dist', '!src/**/*.spec.ts'];
+		expect(sortObject(files)).toEqual(files);
+		expect(sortObject(files, ['dist', 'src'])).toEqual(files);
+		expect(sortObject({ files, keywords: ['b', 'a'] })).toEqual({
+			files,
+			keywords: ['a', 'b'],
+		});
+	});
+
+	it('should sort arrays with a ! that does not start an entry', () => {
+		expect(sortObject(['b!', 'a'])).toEqual(['a', 'b!']);
+	});
+
+	it('should return a copy of an array with a negated pattern', () => {
+		const files = ['src', '!src/index.spec.ts'];
+		expect(sortObject(files)).not.toBe(files);
+	});
+
 	it('should keep compareRegExp antisymmetric for all pairs', () => {
 		const patterns = [/.*/, /a/, /b/, /^build/, /build/, /foo\(bar\)/];
 		for (const a of patterns) {

@@ -13,6 +13,9 @@ interface MatcherEntry {
 const isPrimitive = (value: unknown): value is Primitive =>
 	value === null || (typeof value !== 'object' && typeof value !== 'function');
 
+const isNegatedPattern = (value: Primitive): boolean =>
+	typeof value === 'string' && value.startsWith('!');
+
 const testRegexStateless = (regex: RegExp, value: string): boolean =>
 	regex.global || regex.sticky
 		? new RegExp(regex.source, regex.flags).test(value)
@@ -101,6 +104,10 @@ const resolveKeyOrder = (
 /**
  * Creates a copy of an object with its keys ordered according to a
  * preferred ordering
+ *
+ * Arrays of primitives are sorted too, except those with a negated pattern,
+ * like the `files` of a package.json, where a `!` entry only applies to the
+ * entries before it.
  */
 export const sortObject = <T extends object | unknown[]>(
 	o: T,
@@ -120,6 +127,10 @@ export const sortObject = <T extends object | unknown[]>(
 					? sortObject(item, sortPreferences)
 					: item,
 			) as T;
+		}
+
+		if (arrayItems.some(isNegatedPattern)) {
+			return [...arrayItems] as T;
 		}
 
 		return arrayItems
