@@ -1,6 +1,6 @@
 {
 	"name": "@alexaegis/svelte-example-app",
-	"version": "0.18.2",
+	"version": "0.18.3",
 	"archetype": {
 		"platform": "web",
 		"framework": "sveltekit",

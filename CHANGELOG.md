@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.18.3](https://github.com/AlexAegis/js-tooling/compare/v0.18.2...v0.18.3) (2026-12-24)
+
+### Bug Fixes
+
+* **autotool-plugin-github:** add the triage label to the feature request form ([e457978](https://github.com/AlexAegis/js-tooling/commit/e45797862ca78a1b54c99c08abf32b5ec7bbb698))
+* **autotool-plugin-vite:** keep the order of files with a negated entry ([3bb4e24](https://github.com/AlexAegis/js-tooling/commit/3bb4e2450a34a683270f5c637fd1c5e2cc0092fb))
+* **autotool-plugin-workspace:** keep a newer package manager version ([bf138bd](https://github.com/AlexAegis/js-tooling/commit/bf138bd842ec5600318c0f54abfe308c96d0a423))
+* **common:** keep the order of arrays with a negated pattern ([6723d4b](https://github.com/AlexAegis/js-tooling/commit/6723d4be38279d7834b6381879b3f5aa3a4f7325))
+
 ## [0.18.2](https://github.com/AlexAegis/js-tooling/compare/v0.18.1...v0.18.2) (2026-12-14)
 
 ### Features
