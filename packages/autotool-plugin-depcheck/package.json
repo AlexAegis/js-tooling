@@ -79,7 +79,7 @@
 	"dependencies": {
 		"@alexaegis/logging": "workspace:^",
 		"@alexaegis/predicate": "workspace:^",
-		"autotool-plugin": "^0.8.0"
+		"autotool-plugin": "^0.9.0"
 	},
 	"devDependencies": {
 		"@alexaegis/eslint-config-vitest": "workspace:^",

@@ -82,7 +82,7 @@
 	},
 	"dependencies": {
 		"@alexaegis/logging": "workspace:^",
-		"autotool-plugin": "^0.8.0",
+		"autotool-plugin": "^0.9.0",
 		"typedoc": "^0.28.20"
 	},
 	"devDependencies": {

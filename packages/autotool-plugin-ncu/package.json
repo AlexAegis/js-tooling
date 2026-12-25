@@ -78,7 +78,7 @@
 	},
 	"dependencies": {
 		"@alexaegis/logging": "workspace:^",
-		"autotool-plugin": "^0.8.0",
+		"autotool-plugin": "^0.9.0",
 		"npm-check-updates": "^23.1.1"
 	},
 	"devDependencies": {

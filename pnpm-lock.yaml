@@ -294,8 +294,8 @@ importers:
         specifier: ^5.0.5
         version: 5.0.5(vitest@5.0.5)
       autotool:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       commit-and-tag-version:
         specifier: ^13.3.0
         version: 13.3.0(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.3)
@@ -560,8 +560,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       commitlint:
         specifier: ^21.2.1
         version: 21.2.4(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.3)(typescript@6.0.3)
@@ -606,8 +606,8 @@ importers:
         specifier: workspace:^
         version: link:../predicate
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -649,8 +649,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -695,8 +695,8 @@ importers:
         specifier: workspace:^
         version: link:../workspace-tools
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-core':
         specifier: workspace:^
@@ -747,8 +747,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -787,8 +787,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -836,8 +836,8 @@ importers:
         specifier: ^19.1.0
         version: 19.8.1
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -882,8 +882,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       npm-check-updates:
         specifier: ^23.1.1
         version: 23.1.1
@@ -931,8 +931,8 @@ importers:
         specifier: workspace:^
         version: link:../prettier-config
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       prettier:
         specifier: ^3.9.10
         version: 3.9.10
@@ -980,8 +980,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1023,8 +1023,8 @@ importers:
         specifier: workspace:^
         version: link:../remark-preset
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1069,8 +1069,8 @@ importers:
         specifier: workspace:^
         version: link:../standard-version
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       commit-and-tag-version:
         specifier: ^13.3.0
         version: 13.3.0(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.3)
@@ -1112,8 +1112,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1164,8 +1164,8 @@ importers:
         specifier: workspace:^
         version: link:../predicate
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1249,8 +1249,8 @@ importers:
         specifier: workspace:^
         version: link:../workspace-tools
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1295,8 +1295,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1341,8 +1341,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       typedoc:
         specifier: ^0.28.20
         version: 0.28.20(typescript@6.0.3)
@@ -1396,8 +1396,8 @@ importers:
         specifier: workspace:^
         version: link:../workspace-tools
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       vite:
         specifier: ^8.3.5
         version: 8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -1439,8 +1439,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1488,8 +1488,8 @@ importers:
         specifier: workspace:^
         version: link:../predicate
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1534,8 +1534,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
     devDependencies:
       '@alexaegis/eslint-config-vitest':
         specifier: workspace:^
@@ -1574,8 +1574,8 @@ importers:
         specifier: workspace:^
         version: link:../logging
       autotool-plugin:
-        specifier: ^0.8.0
-        version: 0.8.1
+        specifier: ^0.9.0
+        version: 0.9.0(prettier@3.9.10)
       semver:
         specifier: ^7.8.6
         version: 7.8.6
@@ -2817,29 +2817,33 @@ importers:
 
 packages:
 
-  '@alexaegis/cli-tools@0.16.1':
-    resolution: {integrity: sha512-Pf75l6Q6nPzidrQ7cHLhEWx4cwyraYZCvrUj2/wX+JtFNNcntIa2iPLHrSde657JgFMo4hMphSqRrnrWD7+fFw==}
-    engines: {node: '>=22.6.0'}
+  '@alexaegis/cli-tools@0.18.3':
+    resolution: {integrity: sha512-uNJZLlfCNcz0zb2rzVwzm1oaQuGcbtuHE2rluz7Hys0hRgFSeju9rFrsCYpkGsVSKlpNRWCV4d/iR/XrymE+Vw==}
+    engines: {node: '>=24.0.0'}
 
-  '@alexaegis/common@0.16.1':
-    resolution: {integrity: sha512-Crq8RqEnSba0vVmQMMT1BDzOX6ASOLzG7eHC+Ns1hc8DUeOgWOtEmAGX8R/2miqCb3X0nerJ/yAq40G9F7zCKw==}
-    engines: {node: '>=22.6.0'}
+  '@alexaegis/common@0.18.3':
+    resolution: {integrity: sha512-lRMxt3ZBj9zdNd9yK1Ya4aENRk8PPMVAbt20v6EyvtDXBmATieYqn9Q02QejqQmtXiRAHj2ukxvHq9kTElPfVg==}
+    engines: {node: '>=24.0.0'}
 
-  '@alexaegis/fs@0.16.1':
-    resolution: {integrity: sha512-+J6EANkahN/TLnXWu6a1BIFlDQ6Nm+y7AyQVPQPdCAFdkh+pXowITYM+hs5esBJAcfI9BjuhryPzyxKroai++A==}
-    engines: {node: '>=22.6.0'}
+  '@alexaegis/fs@0.18.3':
+    resolution: {integrity: sha512-MEUA8WJy3RLwLfcct2BuysYVUjFF3WtirEDdOF/jgVEP93hoRZg6qBx2URqWI8x4YtpIFYMFJ4u280bl/dvlZA==}
+    engines: {node: '>=24.0.0'}
 
-  '@alexaegis/logging@0.16.1':
-    resolution: {integrity: sha512-TdtOWwf5dvQzVm4i90bBA5adXJNfo0uGWN/r7HIeH2h7fAzQmqGvD+ofeh+8FW+FmFo08b1/ht6n+Bmo0KjAVA==}
-    engines: {node: '>=22.6.0'}
+  '@alexaegis/logging@0.18.3':
+    resolution: {integrity: sha512-EQcbYyKsaxnjQ3jlFVC6ZZAfvCQKOF30Z+KgCjvfMnoUqASQAE8uYTAJl8+/hY7dK7cHw9hcd8yHEGt0m++Ngg==}
+    engines: {node: '>=24.0.0'}
 
-  '@alexaegis/match@0.16.1':
-    resolution: {integrity: sha512-AIWX/MX+3BLz7UN25Y5UjJDFp1XWkYk1l4la4JoBl/5d1j/qR2yYVDC1NnFfzbXOmn3t76Mpvlwkaeg7yXokUQ==}
-    engines: {node: '>=22.6.0'}
+  '@alexaegis/match@0.18.3':
+    resolution: {integrity: sha512-GGVwhvgaHHPQkkyu6Xe4NXofOUsBhAPwQrba41GFaEFOKg2X00NdhZFsKxcnjWYerN4+7+eTIf/eJMk2/1/fAQ==}
+    engines: {node: '>=24.0.0'}
 
-  '@alexaegis/workspace-tools@0.16.1':
-    resolution: {integrity: sha512-X96SfAJQJNsgH7Ooq01HnjepOC6fCph4SDyOTGvKtiWZSHY5eFN355gl/ejaR6x/Ww4KcCWqELd2moWR2g0QeQ==}
-    engines: {node: '>=22.6.0'}
+  '@alexaegis/predicate@0.18.3':
+    resolution: {integrity: sha512-VTIOpBSondLhPV+tbVFDef6uab/IZh81m222kCiIwBKdFE6qX90mOk69JCQwZwtwScEsCiDLZl3ONAC5Vhzkcg==}
+    engines: {node: '>=24.0.0'}
+
+  '@alexaegis/workspace-tools@0.18.3':
+    resolution: {integrity: sha512-PWOgnYneT659J8et64g7F4T4j4EXr15fHqTQQT7ggKDhno7nhs/EO3MvxVdbgmp5KGEKbYwPNg0EaJKt6kuEEg==}
+    engines: {node: '>=24.0.0'}
 
   '@algolia/abtesting@1.26.0':
     resolution: {integrity: sha512-h6ff/as504npvSqhLlh1qw3B8lFktXgr6AOL5vkP4WCLU1oH+VCBh2K4x4Kvewnwr7kchH6HgLm3CcS8ZAYi8A==}
@@ -4595,17 +4599,27 @@ packages:
     peerDependencies:
       postcss: ^8.1.0
 
-  autotool-plugin-default@0.8.1:
-    resolution: {integrity: sha512-mGKtRjB0oCKH8A4y7XR+HQml7Pj2xN3T1ZiDxfzbd8kmf+uL0ZrIGceYaqqksL1A/7gF7IESfCU/4+Ip4i6s+w==}
-    engines: {node: '>=22.6.0'}
+  autotool-plugin-default@0.9.0:
+    resolution: {integrity: sha512-0GRgV0uyeHXlFsNCf4sGj5TaqDO3rRIrfT2yBjoeGCK2n/j5RCcqzPt6gncP4vc/Y6O/NxzLQ5NzgE97hBI7Vg==}
+    engines: {node: '>=24.0.0'}
+    peerDependencies:
+      prettier: ^3.0.0
+    peerDependenciesMeta:
+      prettier:
+        optional: true
 
-  autotool-plugin@0.8.1:
-    resolution: {integrity: sha512-W0wYHvNJVfL/t6fOSeGNQQEFrn6RVL6UP/VnoO4FahMA4Kw9biJ2ZqN8luJfj3jBSM9U8q4caDySsZHkz+I64g==}
-    engines: {node: '>=22.6.0'}
+  autotool-plugin@0.9.0:
+    resolution: {integrity: sha512-7F+yIEvlTVHNcsy6I4YVwWFz2RMftQ0ToJOcjPz/NWphxqXQFRXUdhTb1T3wMRjz5Lx/s+WpytgUc/PxUTNhrw==}
+    engines: {node: '>=24.0.0'}
+    peerDependencies:
+      prettier: ^3.0.0
+    peerDependenciesMeta:
+      prettier:
+        optional: true
 
-  autotool@0.8.1:
-    resolution: {integrity: sha512-95rADUZVN8P/KlBwXDfsk4RJizuxd/zduoSXZlat5nujmT0oTSl3YfbKwVT3rCDO7Cwh/6yeDpgU8A3JwxkPSw==}
-    engines: {node: '>=22.6.0'}
+  autotool@0.9.0:
+    resolution: {integrity: sha512-PZsaqruJeIlDDcH0Rfa7b/l3CdSXlDVolEc0R039tC9w+E7tLvLgI6pa11qreGxDzXKCcUow+ope2wMJhoxy+g==}
+    engines: {node: '>=24.0.0'}
     hasBin: true
 
   axobject-query@4.1.0:
@@ -7963,38 +7977,41 @@ packages:
 
 snapshots:
 
-  '@alexaegis/cli-tools@0.16.1':
+  '@alexaegis/cli-tools@0.18.3':
     dependencies:
-      '@alexaegis/common': 0.16.1
-      '@alexaegis/fs': 0.16.1
-      '@alexaegis/logging': 0.16.1
-      '@alexaegis/workspace-tools': 0.16.1
+      '@alexaegis/common': 0.18.3
+      '@alexaegis/fs': 0.18.3
+      '@alexaegis/logging': 0.18.3
+      '@alexaegis/workspace-tools': 0.18.3
       '@types/yargs': 17.0.35
       yargs: 18.2.0
 
-  '@alexaegis/common@0.16.1': {}
+  '@alexaegis/common@0.18.3': {}
 
-  '@alexaegis/fs@0.16.1':
+  '@alexaegis/fs@0.18.3':
     dependencies:
-      '@alexaegis/common': 0.16.1
-      '@alexaegis/logging': 0.16.1
+      '@alexaegis/common': 0.18.3
+      '@alexaegis/logging': 0.18.3
       js-yaml: 5.5.0
     optionalDependencies:
       prettier: 3.9.10
 
-  '@alexaegis/logging@0.16.1':
+  '@alexaegis/logging@0.18.3':
     dependencies:
-      '@alexaegis/common': 0.16.1
+      '@alexaegis/common': 0.18.3
       tslog: 5.4.0
 
-  '@alexaegis/match@0.16.1': {}
+  '@alexaegis/match@0.18.3': {}
 
-  '@alexaegis/workspace-tools@0.16.1':
+  '@alexaegis/predicate@0.18.3': {}
+
+  '@alexaegis/workspace-tools@0.18.3':
     dependencies:
-      '@alexaegis/common': 0.16.1
-      '@alexaegis/fs': 0.16.1
-      '@alexaegis/logging': 0.16.1
-      '@alexaegis/match': 0.16.1
+      '@alexaegis/common': 0.18.3
+      '@alexaegis/fs': 0.18.3
+      '@alexaegis/logging': 0.18.3
+      '@alexaegis/match': 0.18.3
+      '@alexaegis/predicate': 0.18.3
       '@schemastore/package': 1.0.5
       globby: 16.2.4
 
@@ -9722,36 +9739,42 @@ snapshots:
       postcss: 8.5.31
       postcss-value-parser: 4.2.0
 
-  autotool-plugin-default@0.8.1:
+  autotool-plugin-default@0.9.0(prettier@3.9.10):
     dependencies:
-      '@alexaegis/common': 0.16.1
-      '@alexaegis/fs': 0.16.1
-      '@alexaegis/logging': 0.16.1
-      '@alexaegis/workspace-tools': 0.16.1
-      autotool-plugin: 0.8.1
+      '@alexaegis/common': 0.18.3
+      '@alexaegis/fs': 0.18.3
+      '@alexaegis/logging': 0.18.3
+      '@alexaegis/workspace-tools': 0.18.3
+      autotool-plugin: 0.9.0(prettier@3.9.10)
       minimatch: 10.2.6
       semver: 7.8.6
+    optionalDependencies:
+      prettier: 3.9.10
 
-  autotool-plugin@0.8.1:
+  autotool-plugin@0.9.0(prettier@3.9.10):
     dependencies:
-      '@alexaegis/common': 0.16.1
-      '@alexaegis/fs': 0.16.1
-      '@alexaegis/logging': 0.16.1
-      '@alexaegis/match': 0.16.1
-      '@alexaegis/workspace-tools': 0.16.1
+      '@alexaegis/common': 0.18.3
+      '@alexaegis/fs': 0.18.3
+      '@alexaegis/logging': 0.18.3
+      '@alexaegis/match': 0.18.3
+      '@alexaegis/workspace-tools': 0.18.3
+    optionalDependencies:
+      prettier: 3.9.10
 
-  autotool@0.8.1:
+  autotool@0.9.0(prettier@3.9.10):
     dependencies:
-      '@alexaegis/cli-tools': 0.16.1
-      '@alexaegis/common': 0.16.1
-      '@alexaegis/fs': 0.16.1
-      '@alexaegis/logging': 0.16.1
-      '@alexaegis/match': 0.16.1
-      '@alexaegis/workspace-tools': 0.16.1
-      autotool-plugin: 0.8.1
-      autotool-plugin-default: 0.8.1
+      '@alexaegis/cli-tools': 0.18.3
+      '@alexaegis/common': 0.18.3
+      '@alexaegis/fs': 0.18.3
+      '@alexaegis/logging': 0.18.3
+      '@alexaegis/match': 0.18.3
+      '@alexaegis/workspace-tools': 0.18.3
+      autotool-plugin: 0.9.0(prettier@3.9.10)
+      autotool-plugin-default: 0.9.0(prettier@3.9.10)
       globby: 16.2.4
       microdiff: 1.6.0
+    transitivePeerDependencies:
+      - prettier
 
   axobject-query@4.1.0: {}
 

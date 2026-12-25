@@ -91,7 +91,7 @@
 	"dependencies": {
 		"@alexaegis/logging": "workspace:^",
 		"@alexaegis/standard-version": "workspace:^",
-		"autotool-plugin": "^0.8.0",
+		"autotool-plugin": "^0.9.0",
 		"commit-and-tag-version": "^13.3.0"
 	},
 	"devDependencies": {
