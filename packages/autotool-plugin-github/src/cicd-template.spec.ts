@@ -273,6 +273,21 @@ describe('github static templates', () => {
 			expect(codecovStep?.env).toBeUndefined();
 		});
 
+		it('shows a failed coverage upload without failing the test job', () => {
+			const uploadSteps = (jobsMap['test']?.steps ?? []).filter((step) =>
+				step.name?.startsWith('upload coverage result to'),
+			);
+
+			expect(uploadSteps).toMatchObject([
+				{ 'continue-on-error': true, 'timeout-minutes': 5 },
+				{
+					'continue-on-error': true,
+					'timeout-minutes': 5,
+					with: { fail_ci_if_error: true },
+				},
+			]);
+		});
+
 		it('only references workflow-level or job-level env vars inside step if conditions', () => {
 			for (const [jobName, job] of jobs) {
 				const visibleEnv = new Set([

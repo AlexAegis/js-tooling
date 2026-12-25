@@ -323,6 +323,8 @@ jobs:
         if: >-
           steps.coverage-check.outputs.has_coverage == 'true' &&
           steps.coverage-check.outputs.has_codacy_token == 'true'
+        continue-on-error: true
+        timeout-minutes: 5
         uses: codacy/codacy-coverage-reporter-action@v1
         with:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
@@ -332,10 +334,13 @@ jobs:
         if: >-
           steps.coverage-check.outputs.has_coverage == 'true' &&
           steps.coverage-check.outputs.has_codecov_token == 'true'
+        continue-on-error: true
+        timeout-minutes: 5
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           directory: coverage
+          fail_ci_if_error: true
       - name: prepare pages (use index.html as 404.html)
         if: |
           needs.check-pages.outputs.pages_enabled == 'true' &&
