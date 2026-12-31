@@ -87,6 +87,15 @@ describe('deepMerge', () => {
 		expect(result).toEqual(expected);
 	});
 
+	it.each([
+		['a string', 'github:owner/repo'],
+		['an array', ['github:owner/repo']],
+	])('should replace %s with the object of a later source', (_, repository) => {
+		const result = deepMerge([{ repository }, { repository: { type: 'git' } }]);
+
+		expect(result).toEqual({ repository: { type: 'git' } });
+	});
+
 	it('should keep a field undefined when preferUndefined is true even if something would define the field later', () => {
 		const a = { foo: 'a' };
 		const b = { foo: undefined };

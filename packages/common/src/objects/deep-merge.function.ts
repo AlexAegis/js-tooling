@@ -61,9 +61,9 @@ const deepMergeInternal = <T extends unknown[]>(
 				if (isObject(sourceValue)) {
 					// an inherited value, like Object.prototype.constructor, is shadowed, not merged into
 					const mergedValue = Object.hasOwn(merged, key) ? merged[key] : undefined;
-					const nextValue = mergedValue
+					const nextValue = isObject(mergedValue)
 						? deepMergeInternal(
-								[mergedValue as T, structuredClone(sourceValue)],
+								[mergedValue, structuredClone(sourceValue)],
 								options,
 								visited,
 							)
@@ -88,6 +88,9 @@ const deepMergeInternal = <T extends unknown[]>(
 /**
  * Merges multiple objects in order into a copy of the first one.
  * Arrays are merged naively using === equality.
+ *
+ * At the same key, an object of a later source replaces a value that is not an
+ * object, unless the `preferUndefined` option keeps an `undefined`.
  *
  * A key that a later source sets to `undefined` is `undefined` in the result,
  * unless the `dropKeys` option drops it.
