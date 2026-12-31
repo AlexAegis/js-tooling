@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.18.4](https://github.com/AlexAegis/js-tooling/compare/v0.18.3...v0.18.4) (2026-12-31)
+
+### Bug Fixes
+
+* **autotool-plugin-editorconfig:** apply the python section to python files ([12115b8](https://github.com/AlexAegis/js-tooling/commit/12115b817432aade600dcfb145b6c0fa5f6e4b5e))
+* **autotool-plugin-github:** pass the test job when a coverage upload fails ([859d9b5](https://github.com/AlexAegis/js-tooling/commit/859d9b55c0f4a2588966a35674b481f0b2326377))
+* **prettier-config:** apply the python override to python files ([e3d742d](https://github.com/AlexAegis/js-tooling/commit/e3d742d63c1acbed289a934e6a7be5bf561b0e15))
+
 ## [0.18.3](https://github.com/AlexAegis/js-tooling/compare/v0.18.2...v0.18.3) (2026-12-24)
 
 ### Bug Fixes
