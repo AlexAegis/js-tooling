@@ -667,6 +667,9 @@ importers:
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
+      prettier:
+        specifier: ^3.9.10
+        version: 3.9.10
       publint:
         specifier: ^0.3.25
         version: 0.3.25
