@@ -64,6 +64,25 @@ export const normalizeGitOriginUrl = (raw: string): string | undefined => {
 	return `git+${withGitSuffix}`;
 };
 
+const REPOSITORY_SHORTHANDS = [
+	{ host: 'github.com', pattern: /^(?:github:)?([\w-]+\/\.*[\w-][\w.-]*)$/ },
+	{ host: 'gist.github.com', pattern: /^gist:(?:[\w-]+\/)?([\dA-Fa-f]+(?:\.git)?)$/ },
+	{ host: 'bitbucket.org', pattern: /^bitbucket:([\w-]+\/\.*[\w-][\w.-]*)$/ },
+	{ host: 'gitlab.com', pattern: /^gitlab:(\.*[\w-][\w.-]*(?:\/\.*[\w-][\w.-]*)+)$/ },
+];
+
+const expandRepositoryShorthand = (repository: string): string => {
+	const [shorthand = repository] = repository.split('#', 1);
+	for (const { host, pattern } of REPOSITORY_SHORTHANDS) {
+		const repositoryPath = pattern.exec(shorthand)?.[1];
+		if (repositoryPath) {
+			return normalizeGitOriginUrl(`https://${host}/${repositoryPath}`) ?? repository;
+		}
+	}
+
+	return repository;
+};
+
 /**
  * Resolves the repository url from the git `origin` remote of the workspace it's
  * running in, normalized to the `git+https://host/owner/repo.git` form npm
@@ -99,8 +118,9 @@ export const plugin: AutotoolPlugin = (
 	const rawRootRepositoryUrl = (
 		typeof rootRepository === 'string' ? rootRepository : rootRepository?.url
 	)?.trim();
-	const rootRepositoryUrlFromPackageJson =
-		rawRootRepositoryUrl && rawRootRepositoryUrl.length > 0 ? rawRootRepositoryUrl : undefined;
+	const rootRepositoryUrlFromPackageJson = rawRootRepositoryUrl
+		? expandRepositoryShorthand(rawRootRepositoryUrl)
+		: undefined;
 	const rootRepositoryUrl =
 		rootRepositoryUrlFromPackageJson ??
 		resolveRepositoryUrlFromGitOrigin(options.rootWorkspacePackage.packagePath);

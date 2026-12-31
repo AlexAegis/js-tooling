@@ -270,6 +270,49 @@ describe('autotool-plugin-workspace', () => {
 			});
 		});
 
+		it.each([
+			['owner/repo', 'git+https://github.com/owner/repo.git'],
+			['github:owner/repo', 'git+https://github.com/owner/repo.git'],
+			['github:owner/repo.git', 'git+https://github.com/owner/repo.git'],
+			['github:owner/repo#feature/branch', 'git+https://github.com/owner/repo.git'],
+			['owner/repo#semver:^1', 'git+https://github.com/owner/repo.git'],
+			['owner/repo#a\nb', 'git+https://github.com/owner/repo.git'],
+			['owner/.github', 'git+https://github.com/owner/.github.git'],
+			['gist:11081aaa281', 'git+https://gist.github.com/11081aaa281.git'],
+			['gist:owner/11081AAA281.git', 'git+https://gist.github.com/11081AAA281.git'],
+			['bitbucket:owner/repo', 'git+https://bitbucket.org/owner/repo.git'],
+			['bitbucket:owner/.repo', 'git+https://bitbucket.org/owner/.repo.git'],
+			['gitlab:group/subgroup/repo', 'git+https://gitlab.com/group/subgroup/repo.git'],
+			['gitlab:group/.repo', 'git+https://gitlab.com/group/.repo.git'],
+			['https://git.example.com/owner/repo', 'https://git.example.com/owner/repo'],
+			['git@git.example.com:owner/repo.git', 'git@git.example.com:owner/repo.git'],
+			['git.example.com/owner/repo', 'git.example.com/owner/repo'],
+			['github.com/owner/repo', 'github.com/owner/repo'],
+			['github.com/owner', 'github.com/owner'],
+			['github:owner', 'github:owner'],
+			['github:owner/.', 'github:owner/.'],
+			['bitbucket:owner/.', 'bitbucket:owner/.'],
+			['gitlab:../owner/repo', 'gitlab:../owner/repo'],
+			['gitlab:group/repo/..', 'gitlab:group/repo/..'],
+			['GIST:11081aaa281', 'GIST:11081aaa281'],
+			['~/owner/repo', '~/owner/repo'],
+			['unknown:owner/repo', 'unknown:owner/repo'],
+			['../owner/repo', '../owner/repo'],
+		])('resolves the root repository %j to %j', async (repository, expected) => {
+			const urls = await Promise.all(
+				[repository, { type: 'git', url: repository }].map((rootRepository) =>
+					getRepositoryElementUrl({
+						...defaultOptions,
+						rootWorkspacePackage: {
+							...rootWorkspacePackage,
+							packageJson: { repository: rootRepository },
+						},
+					}),
+				),
+			);
+			expect(urls).toEqual([expected, expected]);
+		});
+
 		it('falls back to sanitized git origin when root package.json omits repository', async () => {
 			await withTempGitRepo('https://ghp_secret@github.com/owner/repo.git', async (dir) => {
 				const rootPkg: WorkspacePackage = {
