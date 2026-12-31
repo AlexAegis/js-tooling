@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.18.5](https://github.com/AlexAegis/js-tooling/compare/v0.18.4...v0.18.5) (2026-12-31)
+
+### Bug Fixes
+
+* **autotool-plugin-workspace:** expand a short repository address of the root package ([318a4d9](https://github.com/AlexAegis/js-tooling/commit/318a4d96efcbce25b1056c97c47ff86d030c99ec))
+* **common:** let a later object replace other values in deepMerge ([bbdb1d5](https://github.com/AlexAegis/js-tooling/commit/bbdb1d5f90c1e87beb9ea6d9225da96456c29417))
+
 ## [0.18.4](https://github.com/AlexAegis/js-tooling/compare/v0.18.3...v0.18.4) (2026-12-31)
 
 ### Bug Fixes
