@@ -25,7 +25,7 @@ export const prettierConfig = {
 			} satisfies Options,
 		},
 		{
-			files: '*.{py}',
+			files: '*.py',
 			options: {
 				useTabs: false,
 				printWidth: 80,
