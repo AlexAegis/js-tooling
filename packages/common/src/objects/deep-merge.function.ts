@@ -28,15 +28,10 @@ export interface DeepMergeOptions {
 const deepMergeInternal = <T extends unknown[]>(
 	sources: [...T],
 	options?: DeepMergeOptions,
-	visited = new Set<unknown>(),
 ): MergeTuple<T> => {
-	const firstSource = sources.shift();
-	visited.add(firstSource);
-	const merged: unknown = structuredClone(firstSource);
+	const merged: unknown = structuredClone(sources.shift());
 
 	for (const source of sources) {
-		visited.add(source);
-
 		if (Array.isArray(source) && Array.isArray(merged)) {
 			for (const element of source) {
 				if (!merged.includes(element)) {
@@ -62,11 +57,7 @@ const deepMergeInternal = <T extends unknown[]>(
 					// an inherited value, like Object.prototype.constructor, is shadowed, not merged into
 					const mergedValue = Object.hasOwn(merged, key) ? merged[key] : undefined;
 					const nextValue = isObject(mergedValue)
-						? deepMergeInternal(
-								[mergedValue, structuredClone(sourceValue)],
-								options,
-								visited,
-							)
+						? deepMergeInternal([mergedValue, structuredClone(sourceValue)], options)
 						: structuredClone(sourceValue);
 					setOwnProperty(merged, key, nextValue);
 				} else {
